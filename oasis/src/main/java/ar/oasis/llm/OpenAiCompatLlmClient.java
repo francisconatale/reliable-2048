@@ -51,12 +51,12 @@ public class OpenAiCompatLlmClient implements LlmClient {
             throw new IllegalArgumentException("Unknown provider: " + provider + " (use openrouter or nvidia)");
         }
 
-        this.apiKey = System.getenv(envVar);
+        this.apiKey = EnvLoader.get(envVar);
         if (this.apiKey == null || this.apiKey.isEmpty()) {
-            throw new IllegalStateException("Missing API key: set environment variable " + envVar);
+            throw new IllegalStateException("Missing API key: set " + envVar + " in environment or .env");
         }
 
-        String envModel = System.getenv("OASIS_MODEL");
+        String envModel = EnvLoader.get("OASIS_MODEL");
         this.model = (modelOverride != null && !modelOverride.isEmpty())
                 ? modelOverride
                 : (envModel != null && !envModel.isEmpty() ? envModel : defaultModel);

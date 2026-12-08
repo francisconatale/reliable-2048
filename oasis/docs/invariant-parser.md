@@ -1,6 +1,6 @@
 # InvariantParser: extracción de pre y postcondiciones globales de Daikon
 
-`InvariantParser` lee la salida de texto de Daikon y extrae únicamente los puntos globales de cada método (`ENTER` y `EXIT`), descartando invariantes de caminos particulares (`EXIT<línea>`) y bloques de clase/objeto, para alimentar a `ContextBuilder` y `OASIs-Lite`.
+`InvariantParser` lee la salida de texto de Daikon y extrae únicamente los puntos globales de cada método (`ENTER` y `EXIT`), descartando invariantes de caminos particulares (`EXIT<línea>`) y bloques de clase/objeto, para alimentar a `ContextBuilder` y `OASIs`.
 
 ## Camino rápido
 

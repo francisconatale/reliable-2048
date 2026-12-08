@@ -4,7 +4,10 @@ import ar.oasis.context.ContextBuilder;
 import ar.oasis.parser.InvariantParser;
 import ar.oasis.parser.InvariantParser.ProgramPointInvariants;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -14,7 +17,7 @@ import java.util.Map;
 
 /**
  * Connects {@link InvariantParser} and {@link ContextBuilder} to produce
- * method-level bundles (pre/post invariants + source code context) for OASIs-Lite.
+ * method-level bundles (pre/post invariants + source code context) for OASIs.
  */
 public class OasisContextPipeline {
 
@@ -90,6 +93,47 @@ public class OasisContextPipeline {
         return new ArrayList<>(bundlesByMethod.values());
     }
 
+    private static final String USER_PROMPT_TEMPLATE_RESOURCE = "/prompts/user-prompt.txt";
+
+    public static String loadUserPromptTemplate() throws IOException {
+        try (InputStream in = OasisContextPipeline.class.getResourceAsStream(USER_PROMPT_TEMPLATE_RESOURCE)) {
+            if (in == null) {
+                throw new IllegalStateException("Missing user prompt template resource: " + USER_PROMPT_TEMPLATE_RESOURCE);
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                out.write(buf, 0, n);
+            }
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+
+    public static String formatPrompt(String template, MethodBundle b) {
+        StringBuilder invariants = new StringBuilder();
+        if (!b.getPreInvariants().isEmpty()) {
+            invariants.append("PRE:\n");
+            b.getPreInvariants().forEach(inv -> invariants.append(inv).append("\n"));
+        }
+        if (!b.getPostInvariants().isEmpty()) {
+            if (invariants.length() > 0) {
+                invariants.append("\n");
+            }
+            invariants.append("POST:\n");
+            b.getPostInvariants().forEach(inv -> invariants.append(inv).append("\n"));
+        }
+
+        StringBuilder code = new StringBuilder();
+        b.getCodeContext().forEach((sig, src) ->
+                code.append("// ").append(sig).append("\n").append(src).append("\n\n"));
+
+        return template
+                .replace("<method>", b.getClassName() + "." + b.getMethodName())
+                .replace("<invariant>", invariants.toString().trim())
+                .replace("<code>", code.toString().trim());
+    }
+
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.err.println("Usage: OasisContextPipeline <sourceRoot> <daikonOutputFile> [maxDepth]");
@@ -102,6 +146,7 @@ public class OasisContextPipeline {
         OasisContextPipeline pipeline = new OasisContextPipeline(sourceRoot, maxDepth);
         List<MethodBundle> bundles = pipeline.run(daikonFile);
 
+        String template = loadUserPromptTemplate();
         Path outDir = Paths.get("prompts-dump");
         for (MethodBundle b : bundles) {
             if (b.getCodeContext().isEmpty()) {
@@ -113,19 +158,10 @@ public class OasisContextPipeline {
             Path classDir = outDir.resolve(simpleClass);
             java.nio.file.Files.createDirectories(classDir);
 
-            StringBuilder sb = new StringBuilder();
-            sb.append("METHOD: ").append(b.getClassName()).append(".").append(b.getMethodName()).append("\n\n");
-            sb.append("--- PRE (ENTER) ---\n");
-            b.getPreInvariants().forEach(inv -> sb.append("  ").append(inv).append("\n"));
-            sb.append("\n--- POST (EXIT) ---\n");
-            b.getPostInvariants().forEach(inv -> sb.append("  ").append(inv).append("\n"));
-            sb.append("\n--- CODE CONTEXT ---\n");
-            b.getCodeContext().forEach((sig, code) ->
-                    sb.append("// ").append(sig).append("\n").append(code).append("\n\n"));
-
+            String prompt = formatPrompt(template, b);
             java.nio.file.Files.write(
                     classDir.resolve(b.getMethodName() + ".txt"),
-                    sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    prompt.getBytes(StandardCharsets.UTF_8));
         }
         System.out.println("Dumped prompts to: " + outDir.toAbsolutePath());
     }

@@ -1,4 +1,4 @@
-# ContextBuilder: extracción automática de contexto para OASIs-Lite
+# ContextBuilder: extracción automática de contexto para OASIs
 
 `ContextBuilder` resuelve automáticamente el código de un método Java y sus dependencias internas del proyecto (hasta 2 niveles de llamadas) usando `JavaParser` + `JavaSymbolSolver`, para entregar al LLM solo el contexto necesario
 
@@ -20,7 +20,7 @@
 
 ## Próximo paso
 
-Conectar la salida de `ContextBuilder.java` con el **Invariant Parser** de Daikon y `OASIs-Lite`.
+Conectar la salida de `ContextBuilder.java` con el **Invariant Parser** de Daikon y `OASIs`.
 
 ## Ejemplo
 
