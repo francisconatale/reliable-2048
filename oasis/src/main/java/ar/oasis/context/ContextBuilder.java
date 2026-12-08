@@ -4,9 +4,7 @@ import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
-import com.github.javaparser.printer.configuration.DefaultConfigurationOption;
-import com.github.javaparser.printer.configuration.DefaultPrinterConfiguration;
-import com.github.javaparser.printer.configuration.DefaultPrinterConfiguration.ConfigOption;
+import com.github.javaparser.ast.comments.Comment;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.resolution.declarations.ResolvedMethodDeclaration;
 import com.github.javaparser.symbolsolver.JavaSymbolSolver;
@@ -83,9 +81,11 @@ public class ContextBuilder {
         if (!visitedSignatures.add(signature)) {
             return;
         }
-        contextBySignature.put(signature, method.toString(
-                new DefaultPrinterConfiguration().addOption(
-                        new DefaultConfigurationOption(ConfigOption.PRINT_COMMENTS, false))));
+        MethodDeclaration withoutComments = method.clone();
+        withoutComments.removeComment();
+        withoutComments.getAllContainedComments().forEach(Comment::remove);
+        withoutComments.getAnnotations().clear();
+        contextBySignature.put(signature, withoutComments.toString());
 
         if (currentDepth >= maxDepth) {
             return;
