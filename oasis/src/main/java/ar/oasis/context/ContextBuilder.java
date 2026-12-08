@@ -1,4 +1,4 @@
-package ar.oasis;
+package ar.oasis.context;
 
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;

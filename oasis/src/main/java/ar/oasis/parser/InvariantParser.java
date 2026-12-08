@@ -1,4 +1,4 @@
-package ar.oasis;
+package ar.oasis.parser;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

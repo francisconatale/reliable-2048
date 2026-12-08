@@ -1,6 +1,8 @@
 package ar.oasis;
 
-import ar.oasis.InvariantParser.ProgramPointInvariants;
+import ar.oasis.context.ContextBuilder;
+import ar.oasis.parser.InvariantParser;
+import ar.oasis.parser.InvariantParser.ProgramPointInvariants;
 
 import java.io.IOException;
 import java.nio.file.Path;
