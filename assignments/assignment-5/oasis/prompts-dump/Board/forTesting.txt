@@ -1,0 +1,96 @@
+# Java Oracle Assessment — Input
+
+## 1. Target method
+
+**Method:** ar.edu.unrc.game2048.Board.forTesting
+
+## 2. Java source code
+
+```java
+// ar.edu.unrc.game2048.Board.forTesting(int)
+public static Board forTesting(int size) {
+    return new Board(size, true, new Random(42L));
+}
+```
+
+## 3. Daikon invariants
+
+The following invariants were inferred by Daikon from observed program executions.
+
+### OBJECT invariants
+
+These invariants describe properties of the object's state and its fields.
+
+```text
+this.size == size(this.grid[])
+this.size >= 1
+this.grid != null
+this.grid.getClass().getName() == ar.edu.unrc.game2048.Cell[][].class
+this.grid[] elements != null
+this.score != null
+this.random != null
+ar.edu.unrc.game2048.Board.MAX_SIZE >= this.size
+ar.edu.unrc.game2048.Board.WINNING_VALUE > this.size
+```
+
+### PRE invariants
+
+These invariants describe properties that hold at method entry, before the method executes.
+
+```text
+size >= 1
+ar.edu.unrc.game2048.Board.MAX_SIZE >= size
+ar.edu.unrc.game2048.Board.WINNING_VALUE > size
+```
+
+### POST invariants
+
+These invariants describe properties that hold at method exit, after the method executes.
+
+```text
+return.size == orig(size)
+return.size == size(return.grid[])
+return != null
+return.size >= 1
+return.grid != null
+return.grid.getClass().getName() == ar.edu.unrc.game2048.Cell[][].class
+return.grid[] elements != null
+return.score != null
+return.determinist == true
+return.random != null
+ar.edu.unrc.game2048.Board.DEFAULT_SIZE != size(return.grid[])-1
+ar.edu.unrc.game2048.Board.MAX_SIZE >= return.size
+ar.edu.unrc.game2048.Board.WINNING_VALUE > return.size
+```
+
+## 4. Execution evidence
+
+### Test results
+
+```text
+(not available)
+```
+
+### Mutation testing results
+
+```text
+(not available)
+```
+
+## 5. Behavioral specification
+
+The following information describes the intended behavior of the method. Treat it as the reference for deciding whether an invariant is too strong or too weak.
+
+```text
+(not available)
+```
+
+If no specification is available, the intended behavior must be considered unknown unless it can be established from other explicit evidence.
+
+## 6. Assessment task
+
+Evaluate the supplied Daikon invariants according to the assessment rules defined in the system prompt.
+
+Do not assume that inferred invariants are correct. Do not invent expected behavior.
+
+Return only the required JSON object.

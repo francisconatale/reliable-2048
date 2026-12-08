@@ -1,0 +1,160 @@
+# Java Oracle Assessment — Input
+
+## 1. Target method
+
+**Method:** ar.edu.unrc.game2048.Board.isLosingBoard
+
+## 2. Java source code
+
+```java
+// ar.edu.unrc.game2048.Board.isLosingBoard()
+public boolean isLosingBoard() {
+    if (hasEmptyCells()) {
+        return false;
+    }
+    for (int r = 0; r < size; r++) {
+        for (int c = 0; c < size; c++) {
+            Cell current = getCell(r, c);
+            Cell right = getNeighbor(r, c, 0, 1);
+            Cell down = getNeighbor(r, c, 1, 0);
+            if (canMerge(current, right) || canMerge(current, down)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// ar.edu.unrc.game2048.Board.hasEmptyCells()
+public boolean hasEmptyCells() {
+    for (int r = 0; r < size; r++) {
+        for (int c = 0; c < size; c++) {
+            if (grid[r][c].isEmpty()) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// ar.edu.unrc.game2048.Cell.isEmpty()
+public boolean isEmpty() {
+    return value == 0;
+}
+
+// ar.edu.unrc.game2048.Board.getCell(int, int)
+public Cell getCell(int row, int col) {
+    checkBounds(row, col);
+    return grid[row][col];
+}
+
+// ar.edu.unrc.game2048.Board.checkBounds(int, int)
+private void checkBounds(int row, int col) {
+    if (row < 0 || row >= size || col < 0 || col >= size) {
+        throw new ArrayIndexOutOfBoundsException("Position (" + row + ", " + col + ") is outside the " + size + "x" + size + " board");
+    }
+}
+
+// ar.edu.unrc.game2048.Board.getNeighbor(int, int, int, int)
+private Cell getNeighbor(int row, int col, int rowOffset, int colOffset) {
+    int neighborRow = row + rowOffset;
+    int neighborCol = col + colOffset;
+    if (neighborRow >= size || neighborCol >= size) {
+        return null;
+    }
+    return getCell(neighborRow, neighborCol);
+}
+
+// ar.edu.unrc.game2048.Board.canMerge(Cell, Cell)
+private boolean canMerge(Cell current, Cell neighbor) {
+    return neighbor != null && current.canMergeWith(neighbor);
+}
+
+// ar.edu.unrc.game2048.Cell.canMergeWith(Cell)
+public boolean canMergeWith(Cell other) {
+    if (other == null) {
+        throw new IllegalArgumentException("other no puede ser null");
+    }
+    if (this.isEmpty() || other.isEmpty()) {
+        return false;
+    }
+    return this.value == other.value;
+}
+```
+
+## 3. Daikon invariants
+
+The following invariants were inferred by Daikon from observed program executions.
+
+### OBJECT invariants
+
+These invariants describe properties of the object's state and its fields.
+
+```text
+this.size == size(this.grid[])
+this.size >= 1
+this.grid != null
+this.grid.getClass().getName() == ar.edu.unrc.game2048.Cell[][].class
+this.grid[] elements != null
+this.score != null
+this.random != null
+ar.edu.unrc.game2048.Board.MAX_SIZE >= this.size
+ar.edu.unrc.game2048.Board.WINNING_VALUE > this.size
+```
+
+### PRE invariants
+
+These invariants describe properties that hold at method entry, before the method executes.
+
+```text
+(none)
+```
+
+### POST invariants
+
+These invariants describe properties that hold at method exit, after the method executes.
+
+```text
+this.size == orig(this.size)
+this.size == orig(size(this.grid[]))
+this.grid == orig(this.grid)
+this.grid.getClass().getName() == orig(this.grid.getClass().getName())
+this.grid[] == orig(this.grid[])
+this.score == orig(this.score)
+this.determinist == orig(this.determinist)
+this.random == orig(this.random)
+(return == true)  ==>  (ar.edu.unrc.game2048.Board.MAX_SIZE > this.size)
+(return == true)  ==>  (this.size >= 1)
+```
+
+## 4. Execution evidence
+
+### Test results
+
+```text
+(not available)
+```
+
+### Mutation testing results
+
+```text
+(not available)
+```
+
+## 5. Behavioral specification
+
+The following information describes the intended behavior of the method. Treat it as the reference for deciding whether an invariant is too strong or too weak.
+
+```text
+(not available)
+```
+
+If no specification is available, the intended behavior must be considered unknown unless it can be established from other explicit evidence.
+
+## 6. Assessment task
+
+Evaluate the supplied Daikon invariants according to the assessment rules defined in the system prompt.
+
+Do not assume that inferred invariants are correct. Do not invent expected behavior.
+
+Return only the required JSON object.

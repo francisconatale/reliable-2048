@@ -1,5 +1,71 @@
-<method>
+# Java Oracle Assessment — Input
 
-<invariant>
+## 1. Target method
 
-<code>
+**Method:** {{METHOD_SIGNATURE}}
+
+## 2. Java source code
+
+```java
+{{JAVA_SOURCE_CODE}}
+```
+
+## 3. Daikon invariants
+
+The following invariants were inferred by Daikon from observed program executions.
+
+### OBJECT invariants
+
+These invariants describe properties of the object's state and its fields.
+
+```text
+{{OBJECT_INVARIANTS}}
+```
+
+### PRE invariants
+
+These invariants describe properties that hold at method entry, before the method executes.
+
+```text
+{{PRE_INVARIANTS}}
+```
+
+### POST invariants
+
+These invariants describe properties that hold at method exit, after the method executes.
+
+```text
+{{POST_INVARIANTS}}
+```
+
+## 4. Execution evidence
+
+### Test results
+
+```text
+{{TEST_RESULTS}}
+```
+
+### Mutation testing results
+
+```text
+{{MUTATION_RESULTS}}
+```
+
+## 5. Behavioral specification
+
+The following information describes the intended behavior of the method. Treat it as the reference for deciding whether an invariant is too strong or too weak.
+
+```text
+{{METHOD_SPECIFICATION}}
+```
+
+If no specification is available, the intended behavior must be considered unknown unless it can be established from other explicit evidence.
+
+## 6. Assessment task
+
+Evaluate the supplied Daikon invariants according to the assessment rules defined in the system prompt.
+
+Do not assume that inferred invariants are correct. Do not invent expected behavior.
+
+Return only the required JSON object.

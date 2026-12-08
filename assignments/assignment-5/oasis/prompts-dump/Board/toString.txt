@@ -1,0 +1,127 @@
+# Java Oracle Assessment — Input
+
+## 1. Target method
+
+**Method:** ar.edu.unrc.game2048.Board.toString
+
+## 2. Java source code
+
+```java
+// ar.edu.unrc.game2048.Board.toString()
+public String toString() {
+    StringBuilder sb = new StringBuilder();
+    sb.append("Score: ").append(score.getScore()).append("\n");
+    for (int r = 0; r < size; r++) {
+        sb.append("+");
+        for (int c = 0; c < size; c++) {
+            sb.append("-----+");
+        }
+        sb.append("\n|");
+        for (int c = 0; c < size; c++) {
+            String val = grid[r][c].isEmpty() ? "     " : String.format("%5d", grid[r][c].getValue());
+            sb.append(val).append("|");
+        }
+        sb.append("\n");
+    }
+    sb.append("+");
+    for (int c = 0; c < size; c++) {
+        sb.append("-----+");
+    }
+    sb.append("\n");
+    return sb.toString();
+}
+
+// ar.edu.unrc.game2048.Score.getScore()
+public int getScore() {
+    return score;
+}
+
+// ar.edu.unrc.game2048.Cell.isEmpty()
+public boolean isEmpty() {
+    return value == 0;
+}
+
+// ar.edu.unrc.game2048.Cell.getValue()
+public int getValue() {
+    return value;
+}
+```
+
+## 3. Daikon invariants
+
+The following invariants were inferred by Daikon from observed program executions.
+
+### OBJECT invariants
+
+These invariants describe properties of the object's state and its fields.
+
+```text
+this.size == size(this.grid[])
+this.size >= 1
+this.grid != null
+this.grid.getClass().getName() == ar.edu.unrc.game2048.Cell[][].class
+this.grid[] elements != null
+this.score != null
+this.random != null
+ar.edu.unrc.game2048.Board.MAX_SIZE >= this.size
+ar.edu.unrc.game2048.Board.WINNING_VALUE > this.size
+```
+
+### PRE invariants
+
+These invariants describe properties that hold at method entry, before the method executes.
+
+```text
+ar.edu.unrc.game2048.Board.DEFAULT_SIZE != size(this.grid[])-1
+ar.edu.unrc.game2048.Board.MAX_SIZE > this.size
+```
+
+### POST invariants
+
+These invariants describe properties that hold at method exit, after the method executes.
+
+```text
+this.size == orig(this.size)
+this.size == orig(size(this.grid[]))
+this.grid == orig(this.grid)
+this.grid.getClass().getName() == orig(this.grid.getClass().getName())
+this.grid[] == orig(this.grid[])
+this.score == orig(this.score)
+this.determinist == orig(this.determinist)
+this.random == orig(this.random)
+return != null
+ar.edu.unrc.game2048.Board.DEFAULT_SIZE != size(this.grid[])-1
+ar.edu.unrc.game2048.Board.MAX_SIZE > this.size
+```
+
+## 4. Execution evidence
+
+### Test results
+
+```text
+(not available)
+```
+
+### Mutation testing results
+
+```text
+(not available)
+```
+
+## 5. Behavioral specification
+
+The following information describes the intended behavior of the method. Treat it as the reference for deciding whether an invariant is too strong or too weak.
+
+```text
+(not available)
+```
+
+If no specification is available, the intended behavior must be considered unknown unless it can be established from other explicit evidence.
+
+## 6. Assessment task
+
+Evaluate the supplied Daikon invariants according to the assessment rules defined in the system prompt.
+
+Do not assume that inferred invariants are correct. Do not invent expected behavior.
+
+Return only the required JSON object.

@@ -37,12 +37,12 @@ public class OasisRunner {
         }
     }
 
-    private static void runPipeline(Path sourceRoot, Path daikonFile, String provider, String model) throws Exception {
+    private static void runPipeline(Path sourceRoot, Path daikonFile, String model) throws Exception {
         OasisContextPipeline pipeline = new OasisContextPipeline(sourceRoot, ContextBuilder.DEFAULT_MAX_DEPTH);
         List<MethodBundle> bundles = pipeline.run(daikonFile);
         String systemPrompt = loadSystemPrompt();
         String userTemplate = OasisContextPipeline.loadUserPromptTemplate();
-        LlmClient client = new OpenAiCompatLlmClient(provider, model);
+        LlmClient client = new OpenAiCompatLlmClient(model);
 
         for (MethodBundle bundle : bundles) {
             if (bundle.getCodeContext().isEmpty()) {
@@ -58,31 +58,29 @@ public class OasisRunner {
     public static void main(String[] args) throws Exception {
         if (args.length < 1) {
             System.err.println("Usage:");
-            System.err.println("  OasisRunner <promptFile.txt> [provider] [model]");
-            System.err.println("  OasisRunner --pipeline <sourceRoot> <daikonOutputFile> [provider] [model]");
+            System.err.println("  OasisRunner <promptFile.txt> [model]");
+            System.err.println("  OasisRunner --pipeline <sourceRoot> <daikonOutputFile> [model]");
             System.exit(1);
         }
 
         if ("--pipeline".equals(args[0])) {
             if (args.length < 3) {
-                System.err.println("Usage: OasisRunner --pipeline <sourceRoot> <daikonOutputFile> [provider] [model]");
+                System.err.println("Usage: OasisRunner --pipeline <sourceRoot> <daikonOutputFile> [model]");
                 System.exit(1);
             }
             Path sourceRoot = Paths.get(args[1]);
             Path daikonFile = Paths.get(args[2]);
-            String provider = args.length >= 4 ? args[3] : OpenAiCompatLlmClient.DEFAULT_PROVIDER;
-            String model = args.length >= 5 ? args[4] : null;
-            runPipeline(sourceRoot, daikonFile, provider, model);
+            String model = args.length >= 4 ? args[3] : null;
+            runPipeline(sourceRoot, daikonFile, model);
             return;
         }
 
         Path promptFile = Paths.get(args[0]);
-        String provider = args.length >= 2 ? args[1] : OpenAiCompatLlmClient.DEFAULT_PROVIDER;
-        String model = args.length >= 3 ? args[2] : null;
+        String model = args.length >= 2 ? args[1] : null;
 
         String systemPrompt = loadSystemPrompt();
         String userPrompt = new String(Files.readAllBytes(promptFile), StandardCharsets.UTF_8);
-        LlmClient client = new OpenAiCompatLlmClient(provider, model);
+        LlmClient client = new OpenAiCompatLlmClient(model);
         String response = client.chat(systemPrompt, userPrompt);
         System.out.println(response);
     }

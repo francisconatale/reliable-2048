@@ -1,0 +1,84 @@
+# Java Oracle Assessment — Input
+
+## 1. Target method
+
+**Method:** ar.edu.unrc.game2048.Cell.equals
+
+## 2. Java source code
+
+```java
+// ar.edu.unrc.game2048.Cell.equals(Object)
+public boolean equals(Object o) {
+    if (this == o)
+        return true;
+    if (o == null || getClass() != o.getClass())
+        return false;
+    Cell cell = (Cell) o;
+    return value == cell.value;
+}
+```
+
+## 3. Daikon invariants
+
+The following invariants were inferred by Daikon from observed program executions.
+
+### OBJECT invariants
+
+These invariants describe properties of the object's state and its fields.
+
+```text
+this.value >= 0
+this.value >= ar.edu.unrc.game2048.Cell.EMPTY.value
+```
+
+### PRE invariants
+
+These invariants describe properties that hold at method entry, before the method executes.
+
+```text
+(none)
+```
+
+### POST invariants
+
+These invariants describe properties that hold at method exit, after the method executes.
+
+```text
+this.value == orig(this.value)
+ar.edu.unrc.game2048.Cell.EMPTY == orig(ar.edu.unrc.game2048.Cell.EMPTY)
+ar.edu.unrc.game2048.Cell.EMPTY.value == orig(ar.edu.unrc.game2048.Cell.EMPTY.value)
+(return == true)  ==>  (orig(o) != null)
+(return == true)  ==>  (orig(o.getClass().getName()) == ar.edu.unrc.game2048.Cell.class)
+```
+
+## 4. Execution evidence
+
+### Test results
+
+```text
+(not available)
+```
+
+### Mutation testing results
+
+```text
+(not available)
+```
+
+## 5. Behavioral specification
+
+The following information describes the intended behavior of the method. Treat it as the reference for deciding whether an invariant is too strong or too weak.
+
+```text
+(not available)
+```
+
+If no specification is available, the intended behavior must be considered unknown unless it can be established from other explicit evidence.
+
+## 6. Assessment task
+
+Evaluate the supplied Daikon invariants according to the assessment rules defined in the system prompt.
+
+Do not assume that inferred invariants are correct. Do not invent expected behavior.
+
+Return only the required JSON object.

@@ -24,6 +24,7 @@ public class OasisContextPipeline {
     public static class MethodBundle {
         private final String className;
         private final String methodName;
+        private final List<String> objectInvariants = new ArrayList<>();
         private final List<String> preInvariants = new ArrayList<>();
         private final List<String> postInvariants = new ArrayList<>();
         private Map<String, String> codeContext = new LinkedHashMap<>();
@@ -39,6 +40,10 @@ public class OasisContextPipeline {
 
         public String getMethodName() {
             return methodName;
+        }
+
+        public List<String> getObjectInvariants() {
+            return objectInvariants;
         }
 
         public List<String> getPreInvariants() {
@@ -64,9 +69,16 @@ public class OasisContextPipeline {
 
     public List<MethodBundle> run(Path daikonOutputFile) throws IOException {
         List<ProgramPointInvariants> sections = invariantParser.parse(daikonOutputFile);
+        Map<String, List<String>> objectInvariantsByClass = new LinkedHashMap<>();
         Map<String, MethodBundle> bundlesByMethod = new LinkedHashMap<>();
 
         for (ProgramPointInvariants section : sections) {
+            if (!section.isMethodPoint() && "OBJECT".equals(section.getProgramPoint())) {
+                objectInvariantsByClass
+                        .computeIfAbsent(section.getClassName(), k -> new ArrayList<>())
+                        .addAll(section.getInvariants());
+                continue;
+            }
             if (!section.isGlobalMethodPoint()) {
                 continue;
             }
@@ -82,6 +94,10 @@ public class OasisContextPipeline {
         }
 
         for (MethodBundle bundle : bundlesByMethod.values()) {
+            List<String> objInvs = objectInvariantsByClass.get(bundle.getClassName());
+            if (objInvs != null) {
+                bundle.objectInvariants.addAll(objInvs);
+            }
             try {
                 bundle.codeContext = contextBuilder.buildContext(
                         bundle.getClassName(), bundle.getMethodName());
@@ -111,27 +127,29 @@ public class OasisContextPipeline {
     }
 
     public static String formatPrompt(String template, MethodBundle b) {
-        StringBuilder invariants = new StringBuilder();
-        if (!b.getPreInvariants().isEmpty()) {
-            invariants.append("PRE:\n");
-            b.getPreInvariants().forEach(inv -> invariants.append(inv).append("\n"));
-        }
-        if (!b.getPostInvariants().isEmpty()) {
-            if (invariants.length() > 0) {
-                invariants.append("\n");
-            }
-            invariants.append("POST:\n");
-            b.getPostInvariants().forEach(inv -> invariants.append(inv).append("\n"));
-        }
+        String objectInvs = b.getObjectInvariants().isEmpty()
+                ? "(none)"
+                : String.join("\n", b.getObjectInvariants());
+        String preInvs = b.getPreInvariants().isEmpty()
+                ? "(none)"
+                : String.join("\n", b.getPreInvariants());
+        String postInvs = b.getPostInvariants().isEmpty()
+                ? "(none)"
+                : String.join("\n", b.getPostInvariants());
 
         StringBuilder code = new StringBuilder();
         b.getCodeContext().forEach((sig, src) ->
                 code.append("// ").append(sig).append("\n").append(src).append("\n\n"));
 
         return template
-                .replace("<method>", b.getClassName() + "." + b.getMethodName())
-                .replace("<invariant>", invariants.toString().trim())
-                .replace("<code>", code.toString().trim());
+                .replace("{{METHOD_SIGNATURE}}", b.getClassName() + "." + b.getMethodName())
+                .replace("{{JAVA_SOURCE_CODE}}", code.toString().trim())
+                .replace("{{OBJECT_INVARIANTS}}", objectInvs)
+                .replace("{{PRE_INVARIANTS}}", preInvs)
+                .replace("{{POST_INVARIANTS}}", postInvs)
+                .replace("{{TEST_RESULTS}}", "(not available)")
+                .replace("{{MUTATION_RESULTS}}", "(not available)")
+                .replace("{{METHOD_SPECIFICATION}}", "(not available)");
     }
 
     public static void main(String[] args) throws Exception {
