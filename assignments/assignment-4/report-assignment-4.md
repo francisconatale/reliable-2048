@@ -14,7 +14,7 @@ Se instrumentaron `Board` y `Cell` con Chicory y se infirieron invariantes con D
 Entorno: JDK 11 hasta 21 para Daikon (versión usada: 11), EvoSuite con JDK 8, `lib/daikon.jar` 5.9.0, proyecto compilado con `mvn test-compile`.
 
 ```bash
-./run-daikon.sh --suite=manual     # también randoop, evosuite y all
+./assignments/assignment-4/run-daikon.sh --suite=manual     # también randoop, evosuite y all
 ```
 
 El script ejecuta Chicory con un runner propio (`DaikonTestRunner`, que corre JUnit 4 y 5) y luego Daikon:
@@ -23,13 +23,13 @@ El script ejecuta Chicory con un runner propio (`DaikonTestRunner`, que corre JU
 java -cp "lib/daikon.jar:target/classes:target/test-classes:<deps>" daikon.Chicory \
     --ppt-select-pattern='^ar\.edu\.unrc\.game2048\.(Board|Cell)([.$]|:)' \
     --ppt-omit-pattern=".*Position.*" \
-    --output-dir=daikon-traces/<suite> --dtrace-file=JUnitCore.dtrace.gz \
+    --output-dir=assignments/assignment-4/daikon-traces/<suite> --dtrace-file=JUnitCore.dtrace.gz \
     ar.edu.unrc.game2048.manual.utils.DaikonTestRunner <clases de prueba>
 
 java -cp lib/daikon.jar daikon.Daikon \
     --config_option daikon.split.PptSplitter.disable_splitting=true \
-    -o daikon-traces/<suite>/JUnitCore.inv.gz \
-    daikon-traces/<suite>/JUnitCore.dtrace.gz > daikon-invariants/<suite>/daikon-output.txt
+    -o assignments/assignment-4/daikon-traces/<suite>/JUnitCore.inv.gz \
+    assignments/assignment-4/daikon-traces/<suite>/JUnitCore.dtrace.gz > assignments/assignment-4/daikon-invariants/<suite>/daikon-output.txt
 ```
 
 - El patrón de `--ppt-select-pattern` está anclado: sin anclar, Chicory también instrumentaba métodos de otras clases que reciben un `Board` o un `Cell`.
@@ -37,7 +37,7 @@ java -cp lib/daikon.jar daikon.Daikon \
 - Se desactiva el *splitting* para evitar implicaciones condicionales espurias (sección 4.3 mide su efecto).
 - Daikon descarta las llamadas que terminan en excepción (292 en `all`). Por eso las precondiciones inferidas describen solo el dominio de las llamadas válidas.
 
-Evidencia entregada, por suite (`manual`, `randoop`, `evosuite`, `all`): trazas e `.inv` en `daikon-traces/<suite>/`, salida completa y limpia (sin los puntos `EXITnn`) en `daikon-invariants/<suite>/`. Además: `fuzzer` y `all-fuzzer` (sección 4.4), `all-splitting` (sección 4.3) y las entradas del fuzzer en `fuzz-inputs/`.
+Evidencia entregada, por suite (`manual`, `randoop`, `evosuite`, `all`): trazas e `.inv` en `assignments/assignment-4/daikon-traces/<suite>/`, salida completa y limpia (sin los puntos `EXITnn`) en `assignments/assignment-4/daikon-invariants/<suite>/`. Además: `fuzzer` y `all-fuzzer` (sección 4.4), `all-splitting` (sección 4.3) y las entradas del fuzzer en `assignments/assignment-3/fuzz-inputs/`.
 
 | Suite | Tests | Mutantes muertos (PIT) |
 |---|---|---|
@@ -111,21 +111,21 @@ Randoop sola da los invariantes más débiles (`value == 32`), EvoSuite se queda
 
 ### 4.3 Efecto del *splitting*
 
-Se repitió la inferencia de `all` con el *splitting* activado (`daikon-invariants/all-splitting/`). Los 569 invariantes no condicionales coinciden con la corrida sin *splitting*; se agregan 46 puntos condicionales y 57 implicaciones (la corrida inicial tenía 42 y 65).
+Se repitió la inferencia de `all` con el *splitting* activado (`assignments/assignment-4/daikon-invariants/all-splitting/`). Los 569 invariantes no condicionales coinciden con la corrida sin *splitting*; se agregan 46 puntos condicionales y 57 implicaciones (la corrida inicial tenía 42 y 65).
 
 - Las implicaciones de apariencia espuria bajan de 10 en la corrida inicial a 6 (por ejemplo, `canMerge: (return == true) ==> (this.determinist == true)`, que se debe a que las fusiones solo se observaron en tableros deterministas y pequeños).
 - Aparecen postcondiciones legítimas que sin *splitting* no existen: `Cell.isEmpty: (this.value == 0) <==> (return == true)`, `Board.canMerge: (return == true) <==> (current.value == neighbor.value)` y, en `Cell.canMergeWith`, `(return == true) ==> (this.value == other.value)`.
 
 ### 4.4 Traza con el fuzzer
 
-Se reprodujeron bajo Chicory, contra `MainCLI`, las entradas de las primeras 200 partidas del fuzzer del Assignment 3 (`fuzz-inputs/001.txt` a `200.txt`), una traza por partida (63 MB en total). `MainCLI` crea `new Board()` sin semilla, por lo que repetir una entrada no reproduce el mismo tablero; lo que se aprovecha es la variedad de secuencias.
+Se reprodujeron bajo Chicory, contra `MainCLI`, las entradas de las primeras 200 partidas del fuzzer del Assignment 3 (`assignments/assignment-3/fuzz-inputs/001.txt` a `200.txt`), una traza por partida (63 MB en total). `MainCLI` crea `new Board()` sin semilla, por lo que repetir una entrada no reproduce el mismo tablero; lo que se aprovecha es la variedad de secuencias.
 
 ```bash
 java -cp "lib/daikon.jar:target/classes" daikon.Chicory \
     --ppt-select-pattern='^ar\.edu\.unrc\.game2048\.(Board|Cell)([.$]|:)' \
     --ppt-omit-pattern=".*Position.*" \
-    --output-dir=daikon-traces/fuzzer --dtrace-file=runNNN.dtrace.gz \
-    ar.edu.unrc.game2048.MainCLI < fuzz-inputs/NNN.txt > /dev/null
+    --output-dir=assignments/assignment-4/daikon-traces/fuzzer --dtrace-file=runNNN.dtrace.gz \
+    ar.edu.unrc.game2048.MainCLI < assignments/assignment-3/fuzz-inputs/NNN.txt > /dev/null
 ```
 
 | Métrica | `all` | `fuzzer` solo | `all` + `fuzzer` |

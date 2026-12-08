@@ -26,7 +26,7 @@ Conectar la salida de `ContextBuilder.java` con el **Invariant Parser** de Daiko
 
 ```bash
 cd context-builder
-mvn -q compile exec:java -Dexec.mainClass=ar.oasis.ContextBuilder "-Dexec.args=../src/main/java ar.edu.unrc.game2048.Board repOK"
+mvn -q compile exec:java -Dexec.mainClass=ar.oasis.ContextBuilder "-Dexec.args=../../../src/main/java ar.edu.unrc.game2048.Board repOK"
 ```
 
 Salida resumida (método objetivo + dependencias resueltas):

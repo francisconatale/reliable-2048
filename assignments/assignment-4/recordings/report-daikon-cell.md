@@ -7,10 +7,10 @@ A fin de recolectar un conjunto de trazas rico, diverso y representativo del com
 2. **Pruebas de Randoop:** `ar.edu.unrc.game2048.randoop.board.RegressionTest` y `ar.edu.unrc.game2048.randoop.cell.RegressionTest`
 3. **Pruebas de EvoSuite:** `ar.edu.unrc.game2048.evosuite.Board_ESTest` y `ar.edu.unrc.game2048.evosuite.Cell_ESTest`
 
-Se utilizó el script `run-daikon.sh`, restringiendo la instrumentación de Chicory a las clases del modelo (`Board` y `Cell`), omitiendo clases auxiliares como `Position`:
+Se utilizó el script `assignments/assignment-4/run-daikon.sh`, restringiendo la instrumentación de Chicory a las clases del modelo (`Board` y `Cell`), omitiendo clases auxiliares como `Position`:
 
 ```bash
-./run-daikon.sh \
+./assignments/assignment-4/run-daikon.sh \
     ar.edu.unrc.game2048.manual.BoardTest \
     ar.edu.unrc.game2048.manual.CellTest \
     ar.edu.unrc.game2048.randoop.board.RegressionTest \

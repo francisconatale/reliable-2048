@@ -49,7 +49,7 @@ else
 fi
 
 # Directorio de salida de trazas (con subcarpeta si se usa --suite)
-TRACE_DIR="daikon-traces${SUITE:+/$SUITE}"
+TRACE_DIR="assignments/assignment-4/daikon-traces${SUITE:+/$SUITE}"
 TRACE="$TRACE_DIR/JUnitCore.dtrace.gz"
 mkdir -p "$TRACE_DIR"
 # Borrar la traza anterior para no confundirla con una nueva
@@ -72,7 +72,7 @@ java -cp "$FULL_CP" \
     ar.edu.unrc.game2048.manual.utils.DaikonTestRunner \
     "${TEST_CLASSES[@]}" || true
 
-OUT_DIR="daikon-invariants${SUITE:+/$SUITE}"
+OUT_DIR="assignments/assignment-4/daikon-invariants${SUITE:+/$SUITE}"
 OUT_FULL="$OUT_DIR/daikon-output.txt"
 OUT_CLEAN="$OUT_DIR/daikon-output-limpio.txt"
 mkdir -p "$OUT_DIR"

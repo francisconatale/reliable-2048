@@ -27,7 +27,7 @@ class GrammarGenerator:
 
             return str(value)
 
-        if rule["generator"] == "repeat":
+        if rule["generator"] == "list":
             count = self.context["size"] ** 2
 
             return ",".join(

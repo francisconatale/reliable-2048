@@ -24,9 +24,9 @@ Daikon -> InvariantParser -> OasisContextPipeline -> OasisRunner -> LLM
 
 1. **Generar los bundles (`PRE`, `POST` + código) por método:**
    ```bash
-   cd oasis
+   cd assignments/assignment-5/oasis
    mvn -q compile exec:java -Dexec.mainClass=ar.oasis.OasisContextPipeline \
-     "-Dexec.args=../src/main/java ../daikon-invariants/all-splitting/daikon-output.txt"
+     "-Dexec.args=../../../src/main/java ../../assignment-4/daikon-invariants/all-splitting/daikon-output.txt"
    ```
 2. **Evaluar un método con el LLM:**
    ```bash

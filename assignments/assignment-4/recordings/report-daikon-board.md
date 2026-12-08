@@ -7,19 +7,19 @@ A fin de recolectar un conjunto de trazas rico, diverso y representativo del com
 2. **Pruebas de Randoop:** `ar.edu.unrc.game2048.randoop.board.RegressionTest`
 3. **Pruebas de EvoSuite:** `ar.edu.unrc.game2048.evosuite.Board_ESTest`
 
-Se utilizó el script `run-daikon.sh`, restringiendo la captura de puntos de programa (`--ppt-select-pattern`) a la clase principal de dominio `ar.edu.unrc.game2048.Board`, omitiendo clases auxiliares como `Position` y aislando la inferencia de clases colaboradoras (estrategias `Move*`, `MoveProvider` y utilidades de seeding como `Seeder`), enfocándose exclusivamente en la semántica del tablero:
+Se utilizó el script `assignments/assignment-4/run-daikon.sh`, restringiendo la captura de puntos de programa (`--ppt-select-pattern`) a la clase principal de dominio `ar.edu.unrc.game2048.Board`, omitiendo clases auxiliares como `Position` y aislando la inferencia de clases colaboradoras (estrategias `Move*`, `MoveProvider` y utilidades de seeding como `Seeder`), enfocándose exclusivamente en la semántica del tablero:
 
 ```bash
-./run-daikon.sh \
+./assignments/assignment-4/run-daikon.sh \
     ar.edu.unrc.game2048.manual.BoardTest \
     ar.edu.unrc.game2048.randoop.board.RegressionTest \
     ar.edu.unrc.game2048.evosuite.Board_ESTest
 ```
 
-A partir del archivo comprimido de trazas generado (`daikon-traces/JUnitCore.dtrace.gz`), se ejecutó el motor de inferencia de Daikon:
+A partir del archivo comprimido de trazas generado (`assignments/assignment-4/daikon-traces/JUnitCore.dtrace.gz`), se ejecutó el motor de inferencia de Daikon:
 
 ```bash
-java -cp lib/daikon.jar daikon.Daikon daikon-traces/JUnitCore.dtrace.gz > daikon-invariants/board_invariants.txt
+java -cp lib/daikon.jar daikon.Daikon assignments/assignment-4/daikon-traces/JUnitCore.dtrace.gz > assignments/assignment-4/daikon-invariants/board_invariants.txt
 ```
 
 ---

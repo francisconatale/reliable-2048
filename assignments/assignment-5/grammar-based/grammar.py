@@ -12,7 +12,7 @@ GRAMMAR = {
     "<cell>": [str(value) for value in CELL_VALUES],
 
     "<board(size)>": {
-        "generator": "repeat",
+        "generator": "list",
         "element": "<cell>",
     }
 }
