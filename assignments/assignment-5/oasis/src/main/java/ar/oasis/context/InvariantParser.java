@@ -69,7 +69,19 @@ public class InvariantParser {
          * suffix (e.g., {@code EXIT123} represents a specific return path).
          */
         public boolean isGlobalMethodPoint() {
-            return isMethodPoint() && ("ENTER".equals(programPoint) || "EXIT".equals(programPoint));
+            return isMethodPoint() && (isEnter() || isExit());
+        }
+
+        public boolean isObjectInvariant() {
+            return !isMethodPoint() && "OBJECT".equals(programPoint);
+        }
+
+        public boolean isEnter() {
+            return "ENTER".equals(programPoint);
+        }
+
+        public boolean isExit() {
+            return "EXIT".equals(programPoint);
         }
     }
 
