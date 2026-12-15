@@ -1,54 +1,71 @@
 # OASIs (`oasis/`)
 
-Módulo Java 8 que conecta la salida de Daikon con un LLM para detectar **Falsos Positivos (FP)** y **Falsos Negativos (FN)** en invariantes, entregando solo el código del método objetivo y sus dependencias internas (hasta 2 niveles).
+Módulo Java 8 que conecta la salida de invariantes de Daikon con un LLM (vía OpenRouter) para detectar **Falsos Positivos (FP)** y **Falsos Negativos (FN)**, entregando únicamente el código del método objetivo y sus dependencias internas.
 
-## Arquitectura y estructura
+## Flujo y arquitectura
+
+El pipeline se divide en dos etapas: generación de prompts (`ar.oasis.context`) y evaluación con LLM (`ar.oasis.evaluation`).
 
 ```text
-Daikon -> InvariantParser -> OasisContextPipeline -> OasisRunner -> LLM
-                                    |
-                             ContextBuilder
-                       (JavaParser + SymbolSolver)
+Daikon (.txt)
+   │
+   ▼
+InvariantParser ──► PromptGenerator ──► context.Main ──► prompts-dump/<Clase>/<metodo>.txt
+                         ▲                                         │
+                         │                                         ▼
+                     CodeParser                             evaluation.Main ──► OpenRouterClient ──► LLM
+             (JavaParser + SymbolSolver)
 ```
 
-| Paquete | Clases | Responsabilidad |
-|---------|--------|-----------------|
-| `ar.oasis.parser` | `InvariantParser` | Parsea `ENTER` y `EXIT` globales de Daikon (descarta `EXIT<línea>`, `CLASS`, `OBJECT`) |
-| `ar.oasis.context` | `ContextBuilder` | Resuelve método objetivo + dependencias internas hasta `DEFAULT_MAX_DEPTH = 2` |
-| `ar.oasis` | `OasisContextPipeline` | Une invariantes (`PRE`/`POST`) con el contexto de código y genera `prompts-dump/` |
-| `ar.oasis.llm` | `LlmClient`, `OpenAiCompatLlmClient` | Interfaz de cliente LLM + implementación HTTP OpenAI-compatible (OpenRouter / NVIDIA) |
-| `ar.oasis.llm.payload` | `PayloadStrategy`, `JsonModePayloadStrategy`, `PlainChatPayloadStrategy` | Armado del payload JSON según soporte de parámetros del modelo |
-| `ar.oasis` | `OasisRunner` | Envía un prompt de `prompts-dump/` al LLM y pide `{ verdict, reason, counterexample }` |
+| Paquete | Clase | Responsabilidad |
+|---------|-------|-----------------|
+| `ar.oasis.context` | `InvariantParser` | Parsea bloques de Daikon (`:::OBJECT`, `:::ENTER`, `:::EXIT`, `:::EXIT<línea>`) en `ProgramPointInvariants` |
+| `ar.oasis.context` | `CodeParser` | Extrae el código fuente del método objetivo y sus dependencias internas hasta `DEFAULT_MAX_DEPTH = 2` |
+| `ar.oasis.context` | `MethodContext` | Agrupa clase, método, invariantes (`object`, `pre`, `post`) y mapa de código fuente |
+| `ar.oasis.context` | `PromptGenerator` | Agrupa los puntos de programa por método, adjunta el contexto de código y formatea el prompt usando una plantilla |
+| `ar.oasis.context` | `Main` | Entrypoint CLI: carga `/prompts/user-prompt.txt` y escribe `prompts-dump/<Clase>/<metodo>.txt` |
+| `ar.oasis.evaluation` | `OpenRouterClient` | Cliente HTTP Java 8 contra OpenRouter (`/chat/completions`) |
+| `ar.oasis.evaluation` | `Main` | Entrypoint CLI: carga `/prompts/system-prompt.txt`, lee un prompt generado y muestra el veredicto |
+
+## Documentación por etapa
+
+1. [01 - Parsear la salida de Daikon (`InvariantParser`)](docs/01-invariant-parser.md)
+2. [02 - Extraer código y dependencias (`CodeParser`)](docs/02-code-parser.md)
+3. [03 - Armar los contextos y generar `prompts-dump/` (`PromptGenerator` y `context.Main`)](docs/03-prompt-generator.md)
 
 ## Uso rápido
 
-1. **Generar los bundles (`PRE`, `POST` + código) por método:**
-   ```bash
-   cd assignments/assignment-5/oasis
-   mvn -q compile exec:java -Dexec.mainClass=ar.oasis.OasisContextPipeline \
-     "-Dexec.args=../../../src/main/java ../../assignment-4/daikon-invariants/all-splitting/daikon-output.txt"
-   ```
-2. **Evaluar un método con el LLM:**
-   ```bash
-   export OPENROUTER_API_KEY=...
-   mvn -q exec:java -Dexec.mainClass=ar.oasis.OasisRunner \
-     "-Dexec.args=prompts-dump/Board/repOK.txt openrouter"
-   ```
+### 1. Generar la carpeta `prompts-dump/`
 
-## Cómo agregar un nuevo modelo o proveedor
+```bash
+cd assignments/assignment-5/oasis
+mvn -q compile exec:java -Dexec.mainClass=ar.oasis.context.Main \
+  "-Dexec.args=../../../src/main/java ../../assignment-4/daikon-invariants/all-splitting/daikon-output.txt"
+```
 
-- **Cambiar solo el modelo (mismo proveedor OpenRouter/NVIDIA):**
-  Pasalo por variable de entorno `OASIS_MODEL` o como tercer argumento de `OasisRunner`:
+Argumentos de `ar.oasis.context.Main`:
+`<sourceRoot> <daikonOutputFile> [maxDepth]` (por defecto `maxDepth = 2`).
+
+### 2. Evaluar un método con el LLM
+
+```bash
+export OPENROUTER_API_KEY="tu-api-key"
+mvn -q compile exec:java -Dexec.mainClass=ar.oasis.evaluation.Main \
+  "-Dexec.args=prompts-dump/Board/repOK.txt"
+```
+
+Argumentos de `ar.oasis.evaluation.Main`:
+`<promptFile.txt> [model]`.
+
+### Cambiar el modelo de OpenRouter
+
+- **Por variable de entorno:**
   ```bash
-  export OASIS_MODEL="deepseek/deepseek-chat"
+  export OASIS_MODEL="google/gemini-2.5-flash-lite"
   ```
-- **Modelo que no soporta `response_format`:**
-  Usá `PlainChatPayloadStrategy` al instanciar `OpenAiCompatLlmClient`:
-  ```java
-  LlmClient client = new OpenAiCompatLlmClient(provider, model, new PlainChatPayloadStrategy());
+- **Por argumento CLI:**
+  ```bash
+  mvn -q compile exec:java -Dexec.mainClass=ar.oasis.evaluation.Main \
+    "-Dexec.args=prompts-dump/Board/repOK.txt google/gemini-2.5-flash-lite"
   ```
-- **Nuevo formato de payload / parámetros propios de un modelo:**
-  1. Creá una clase en `ar.oasis.llm.payload` que implemente `PayloadStrategy`.
-  2. Pasala al constructor de `OpenAiCompatLlmClient`.
-- **Nuevo proveedor (no OpenAI-compatible) o cliente offline/mock:**
-  Implementá la interfaz `LlmClient` (`chat(systemPrompt, userPrompt)`) en `ar.oasis.llm`.
+- Si no se especifica ninguno, `OpenRouterClient` usa `openrouter/free`.
