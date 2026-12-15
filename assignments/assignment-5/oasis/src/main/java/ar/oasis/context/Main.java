@@ -37,25 +37,25 @@ public class Main {
         PromptGenerator generator = new PromptGenerator(new InvariantParser(), codeParser, userPromptTemplate);
 
         Path outputDir = Paths.get("prompts-dump");
-        List<MethodBundle> bundles = generator.buildBundles(daikonFile);
-        writePromptsToDisk(generator, bundles, outputDir);
+        List<MethodContext> contexts = generator.buildContexts(daikonFile);
+        writePromptsToDisk(generator, contexts, outputDir);
         System.out.println("Dumped prompts to: " + outputDir.toAbsolutePath());
     }
 
     private static void writePromptsToDisk(
             PromptGenerator generator,
-            List<MethodBundle> bundles,
+            List<MethodContext> contexts,
             Path outputDir) throws IOException {
-        for (MethodBundle bundle : bundles) {
-            if (bundle.getCodeContext().isEmpty()) {
+        for (MethodContext context : contexts) {
+            if (context.getCodeContext().isEmpty()) {
                 continue;
             }
-            Path classDir = outputDir.resolve(simpleClassName(bundle.getClassName()));
+            Path classDir = outputDir.resolve(simpleClassName(context.getClassName()));
             Files.createDirectories(classDir);
 
-            String prompt = generator.formatPrompt(bundle);
+            String prompt = generator.formatPrompt(context);
             Files.write(
-                    classDir.resolve(bundle.getMethodName() + ".txt"),
+                    classDir.resolve(context.getMethodName() + ".txt"),
                     prompt.getBytes(StandardCharsets.UTF_8));
         }
     }

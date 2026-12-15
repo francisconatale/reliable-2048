@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * Holds Daikon invariants (object, pre, post) and resolved Java source context for one method.
  */
-public class MethodBundle {
+public class MethodContext {
     private final String className;
     private final String methodName;
     private final List<String> objectInvariants = new ArrayList<>();
@@ -16,7 +16,7 @@ public class MethodBundle {
     private final List<String> postInvariants = new ArrayList<>();
     private Map<String, String> codeContext = new LinkedHashMap<>();
 
-    public MethodBundle(String className, String methodName) {
+    public MethodContext(String className, String methodName) {
         this.className = className;
         this.methodName = methodName;
     }

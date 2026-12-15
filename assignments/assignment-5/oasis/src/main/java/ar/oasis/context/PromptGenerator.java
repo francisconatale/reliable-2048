@@ -25,30 +25,30 @@ public class PromptGenerator {
         this.template = template;
     }
 
-    public List<MethodBundle> buildBundles(Path daikonOutputFile) throws IOException {
+    public List<MethodContext> buildContexts(Path daikonOutputFile) throws IOException {
         List<ProgramPointInvariants> allProgramPoints = invariantParser.parse(daikonOutputFile);
-        List<MethodBundle> bundles = groupInvariantsByMethod(allProgramPoints);
-        attachCodeContext(bundles);
-        return bundles;
+        List<MethodContext> contexts = groupInvariantsByMethod(allProgramPoints);
+        attachCodeContext(contexts);
+        return contexts;
     }
 
-    private List<MethodBundle> groupInvariantsByMethod(List<ProgramPointInvariants> allProgramPoints) {
+    private List<MethodContext> groupInvariantsByMethod(List<ProgramPointInvariants> allProgramPoints) {
         Map<String, List<String>> objectInvariantsByClass = extractObjectInvariantsByClass(allProgramPoints);
-        Map<String, MethodBundle> bundlesByMethod = new LinkedHashMap<>();
+        Map<String, MethodContext> contextsByMethod = new LinkedHashMap<>();
 
         for (ProgramPointInvariants point : allProgramPoints) {
             if (!point.isGlobalMethodPoint()) {
                 continue;
             }
-            MethodBundle bundle = getOrCreateBundle(bundlesByMethod, point, objectInvariantsByClass);
+            MethodContext context = getOrCreateContext(contextsByMethod, point, objectInvariantsByClass);
             if (point.isEnter()) {
-                bundle.getPreInvariants().addAll(point.getInvariants());
+                context.getPreInvariants().addAll(point.getInvariants());
             } else if (point.isExit()) {
-                bundle.getPostInvariants().addAll(point.getInvariants());
+                context.getPostInvariants().addAll(point.getInvariants());
             }
         }
 
-        return new ArrayList<>(bundlesByMethod.values());
+        return new ArrayList<>(contextsByMethod.values());
     }
 
     private Map<String, List<String>> extractObjectInvariantsByClass(List<ProgramPointInvariants> allProgramPoints) {
@@ -62,37 +62,37 @@ public class PromptGenerator {
         return invariantsByClass;
     }
 
-    private MethodBundle getOrCreateBundle(
-            Map<String, MethodBundle> bundlesByMethod,
+    private MethodContext getOrCreateContext(
+            Map<String, MethodContext> contextsByMethod,
             ProgramPointInvariants point,
             Map<String, List<String>> objectInvariantsByClass) {
         String methodKey = point.getClassName() + "." + point.getMethodName();
-        return bundlesByMethod.computeIfAbsent(methodKey, key -> {
-            MethodBundle bundle = new MethodBundle(point.getClassName(), point.getMethodName());
-            bundle.getObjectInvariants().addAll(
+        return contextsByMethod.computeIfAbsent(methodKey, key -> {
+            MethodContext context = new MethodContext(point.getClassName(), point.getMethodName());
+            context.getObjectInvariants().addAll(
                     objectInvariantsByClass.getOrDefault(point.getClassName(), Collections.emptyList()));
-            return bundle;
+            return context;
         });
     }
 
-    private void attachCodeContext(List<MethodBundle> bundles) throws IOException {
-        for (MethodBundle bundle : bundles) {
+    private void attachCodeContext(List<MethodContext> contexts) throws IOException {
+        for (MethodContext context : contexts) {
             try {
-                bundle.setCodeContext(codeParser.buildContext(
-                        bundle.getClassName(), bundle.getMethodName()));
+                context.setCodeContext(codeParser.buildContext(
+                        context.getClassName(), context.getMethodName()));
             } catch (IllegalArgumentException ignored) {
                 // Constructors or synthetic methods may not match MethodDeclaration; skip context.
             }
         }
     }
 
-    public String formatPrompt(MethodBundle bundle) {
+    public String formatPrompt(MethodContext context) {
         return template
-                .replace("{{METHOD_SIGNATURE}}", bundle.getClassName() + "." + bundle.getMethodName())
-                .replace("{{JAVA_SOURCE_CODE}}", formatCodeContext(bundle.getCodeContext()))
-                .replace("{{OBJECT_INVARIANTS}}", formatInvariants(bundle.getObjectInvariants()))
-                .replace("{{PRE_INVARIANTS}}", formatInvariants(bundle.getPreInvariants()))
-                .replace("{{POST_INVARIANTS}}", formatInvariants(bundle.getPostInvariants()))
+                .replace("{{METHOD_SIGNATURE}}", context.getClassName() + "." + context.getMethodName())
+                .replace("{{JAVA_SOURCE_CODE}}", formatCodeContext(context.getCodeContext()))
+                .replace("{{OBJECT_INVARIANTS}}", formatInvariants(context.getObjectInvariants()))
+                .replace("{{PRE_INVARIANTS}}", formatInvariants(context.getPreInvariants()))
+                .replace("{{POST_INVARIANTS}}", formatInvariants(context.getPostInvariants()))
                 .replace("{{TEST_RESULTS}}", "(not available)")
                 .replace("{{MUTATION_RESULTS}}", "(not available)")
                 .replace("{{METHOD_SPECIFICATION}}", "(not available)");
