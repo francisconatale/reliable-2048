@@ -1,15 +1,63 @@
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 from generator import GrammarGenerator
 from grammar import GRAMMAR, START_SYMBOL
 from mutator import Mutator
-from reporter import ExecutionReporter, ExecutionResult
+from reporter import ExecutionReporter, ExecutionResult, Status
 
-CLASSES = Path(__file__).resolve().parent.parent / "target" / "classes"
+CLASSES = Path(__file__).resolve().parents[3] / "target" / "classes"
 DEFAULT_TIMEOUT: float = 10.0
+UNRESOLVED_STDERR_MARKERS = (
+    "Could not find or load main class",
+    "NoClassDefFoundError",
+    "UnsupportedClassVersionError",
+)
+
+
+def main(
+    n: int, verbose: bool = True, timeout: float = DEFAULT_TIMEOUT
+) -> ExecutionReporter:
+    generator = GrammarGenerator(GRAMMAR)
+    reporter = ExecutionReporter()
+    mutator = Mutator()
+
+    for i in range(1, n + 1):
+        generated = generator.generate(START_SYMBOL)
+        size_str, raw_board = generated.split(" ", 1)
+        size = int(size_str)
+        cells = [int(x) for x in raw_board.split(",") if x.strip()]
+        mutated_cells = mutator.mutate(size, cells)
+        board = ",".join(str(x) for x in mutated_cells)
+
+        try:
+            proc = run_java(board, timeout=timeout)
+            status = _classify_process(proc)
+            result = ExecutionResult(
+                index=i,
+                size=size_str,
+                board=board,
+                status=status,
+                returncode=proc.returncode,
+                stdout=proc.stdout,
+                stderr=proc.stderr,
+            )
+        except (subprocess.TimeoutExpired, subprocess.SubprocessError, OSError) as exc:
+            result = ExecutionResult(
+                index=i,
+                size=size_str,
+                board=board,
+                status=Status.UNRESOLVED,
+                error_message=str(exc),
+            )
+
+        reporter.record(result)
+
+        if verbose:
+            print(f"[{i}/{n}] Size: {size_str} -> {result.status.upper()}", flush=True)
+
+    return reporter
 
 
 def run_java(
@@ -31,112 +79,13 @@ def run_java(
     )
 
 
-def main(
-    n: int, verbose: bool = True, timeout: float = DEFAULT_TIMEOUT
-) -> ExecutionReporter:
-    generator = GrammarGenerator(GRAMMAR)
-    reporter = ExecutionReporter()
-    mutator = Mutator()
-    for i in range(1, n + 1):
-        generated = generator.generate(START_SYMBOL)
-        size_str, raw_board = generated.split(" ", 1)
-        size = int(size_str)
-        cells = [int(x) for x in raw_board.split(",") if x.strip()]
-        mutated_cells = mutator.mutate(size, cells)
-        board = ",".join(str(x) for x in mutated_cells)
-        start_time = time.perf_counter()
-        try:
-            proc = run_java(board, timeout=timeout)
-            duration = time.perf_counter() - start_time
-            is_success = proc.returncode == 0
-            reporter.record(
-                ExecutionResult(
-                    index=i,
-                    size=size_str,
-                    board=board,
-                    success=is_success,
-                    returncode=proc.returncode,
-                    stdout=proc.stdout,
-                    stderr=proc.stderr,
-                    duration=duration,
-                    timed_out=False,
-                )
-            )
-            status_label = (
-                "SUCCESS" if is_success else f"FAILED (exit {proc.returncode})"
-            )
-        except subprocess.TimeoutExpired as exc:
-            duration = time.perf_counter() - start_time
-            stdout_str = (
-                exc.stdout
-                if isinstance(exc.stdout, str)
-                else (
-                    exc.stdout.decode(errors="replace")
-                    if isinstance(exc.stdout, bytes)
-                    else ""
-                )
-            )
-            stderr_str = (
-                exc.stderr
-                if isinstance(exc.stderr, str)
-                else (
-                    exc.stderr.decode(errors="replace")
-                    if isinstance(exc.stderr, bytes)
-                    else ""
-                )
-            )
-            reporter.record(
-                ExecutionResult(
-                    index=i,
-                    size=size_str,
-                    board=board,
-                    success=False,
-                    returncode=-1,
-                    stdout=stdout_str,
-                    stderr=stderr_str,
-                    error_message=f"Timeout expired after {timeout} seconds",
-                    duration=duration,
-                    timed_out=True,
-                )
-            )
-            status_label = f"TIMED OUT (> {timeout}s)"
-        except (subprocess.SubprocessError, OSError) as exc:
-            duration = time.perf_counter() - start_time
-            reporter.record(
-                ExecutionResult(
-                    index=i,
-                    size=size_str,
-                    board=board,
-                    success=False,
-                    returncode=-1,
-                    error_message=str(exc),
-                    duration=duration,
-                    timed_out=False,
-                )
-            )
-            status_label = f"FAILED ({exc})"
-
-        if verbose:
-            print(
-                f"[{i}/{n}] Size: {size_str} -> {status_label} ({duration:.4f}s)",
-                flush=True,
-            )
-
-    if verbose and reporter.total > 0:
-        fastest = reporter.fastest_run
-        slowest = reporter.slowest_run
-        fastest_msg = (
-            f"Run #{fastest.index} ({fastest.duration:.4f}s)" if fastest else "N/A"
-        )
-        slowest_msg = (
-            f"Run #{slowest.index} ({slowest.duration:.4f}s)" if slowest else "N/A"
-        )
-        print(
-            f"\n[Stats] Fastest run: {fastest_msg} | Slowest non-timeout run: {slowest_msg}",
-            flush=True,
-        )
-
-    return reporter
+def _classify_process(proc: subprocess.CompletedProcess) -> Status:
+    if proc.returncode == 0:
+        return Status.PASS
+    stderr = proc.stderr or ""
+    if any(marker in stderr for marker in UNRESOLVED_STDERR_MARKERS):
+        return Status.UNRESOLVED
+    return Status.FAIL
 
 
 if __name__ == "__main__":
