@@ -32,15 +32,34 @@ def test_grammar_generator_custom_deterministic_rules():
             "max": 2,
         },
         "<repeated>": {
-            "generator": "repeat",
+            "generator": "list",
             "element": "<val>",
-            "count": "size * size",
+            "count": lambda resolved: resolved["<size>"] ** 2,
         },
         "<val>": ["42"],
     }
     generator = GrammarGenerator(grammar)
     output = generator.generate("<start>")
     assert output == "2 42,42,42,42"
+
+
+def test_grammar_generator_supports_custom_registered_generator():
+    grammar = {
+        "<start>": ["<rows>x<cols>:<grid>"],
+        "<rows>": {"generator": "integer", "min": 2, "max": 2},
+        "<cols>": {"generator": "integer", "min": 3, "max": 3},
+        "<grid>": {
+            "generator": "repeat_char",
+            "char": "*",
+            "count": lambda resolved: resolved["<rows>"] * resolved["<cols>"],
+        },
+    }
+    generator = GrammarGenerator(grammar)
+    generator.register(
+        "repeat_char",
+        lambda rule, resolved, _expand: rule["char"] * rule["count"](resolved),
+    )
+    assert generator.generate("<start>") == "2x3:******"
 
 
 def test_grammar_generator_unknown_rule_raises():
