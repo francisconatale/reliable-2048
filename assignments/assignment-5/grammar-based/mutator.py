@@ -5,52 +5,51 @@ from grammar import CELL_VALUES
 MAX = 100
 
 
+class Mutator:
+    """Applies 0 to 3 random mutations to a generated board."""
+
+    def mutate(self, size: int | str, board: list[int]) -> list[int]:
+        mutated_board = list(board)
+        for _ in range(random.randint(0, 3)):
+            mutation = random.choice(mutations)
+            mutated_board = mutation(int(size), mutated_board)
+        return mutated_board
+
+
 def delete(size: int, board: list[int]) -> list[int]:
     if not board:
         return board
-    cells_to_delete = min(len(board), random.randint(0, min(size, MAX) if size > 0 else MAX))
-    if cells_to_delete > 0:
-        indices = sorted(random.sample(range(len(board)), cells_to_delete), reverse=True)
-        for idx in indices:
+    count = _sample_count(size, board)
+    if count > 0:
+        for idx in sorted(random.sample(range(len(board)), count), reverse=True):
             board.pop(idx)
-    print(f"delete mutation was applied -> {cells_to_delete}")
     return board
 
 
 def modify(size: int, board: list[int]) -> list[int]:
     if not board:
         return board
-    cells_to_modify = min(len(board), random.randint(0, min(size, MAX) if size > 0 else MAX))
-    if cells_to_modify > 0:
-        indices = random.sample(range(len(board)), cells_to_modify)
-        for idx in indices:
-            board[idx] += random.randint(0,MAX)
-    print(f"modify mutation was applied -> {cells_to_modify}")
+    count = _sample_count(size, board)
+    if count > 0:
+        for idx in random.sample(range(len(board)), count):
+            board[idx] += random.randint(0, MAX)
     return board
 
 
 def add(size: int, board: list[int]) -> list[int]:
-    cells_to_add = random.randint(0, MAX)
-    for _ in range(cells_to_add):
+    for _ in range(random.randint(0, MAX)):
         idx = random.randint(0, len(board))
         board.insert(idx, random.choice(CELL_VALUES))
-    print(f"add mutation was applied -> {cells_to_add}")
     return board
 
 
 def none(size: int, board: list[int]) -> list[int]:
-    print("none mutation was applied")
     return board
 
 
+def _sample_count(size: int, board: list[int]) -> int:
+    upper = min(size, MAX) if size > 0 else MAX
+    return min(len(board), random.randint(0, upper))
+
+
 mutations = [none, delete, modify, add]
-
-
-class Mutator:
-    def mutate(self, size: int | str, board: list[int]) -> list[int]:
-        mutated_board = list(board)
-        count_mutations_to_apply = random.randint(0, 3)
-        for _ in range(count_mutations_to_apply):
-            mutation = random.choice(mutations)
-            mutated_board = mutation(int(size), mutated_board)
-        return mutated_board

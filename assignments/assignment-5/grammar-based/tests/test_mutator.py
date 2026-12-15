@@ -1,5 +1,5 @@
 from grammar import CELL_VALUES
-from mutator import Mutator, add, delete, modify, none
+from mutator import MAX, Mutator, add, delete, modify, none
 
 
 def test_none_mutation():
@@ -23,7 +23,7 @@ def test_modify_mutation():
     board = [0, 0, 0, 0]
     result = modify(2, list(board))
     assert len(result) == len(board)
-    assert all(x in CELL_VALUES for x in result)
+    assert all(0 <= x <= MAX for x in result)
 
 
 def test_add_mutation():
