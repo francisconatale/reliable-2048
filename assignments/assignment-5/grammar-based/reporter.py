@@ -1,3 +1,4 @@
+from collections import Counter
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -18,6 +19,13 @@ class ExecutionResult:
     stdout: str = ""
     stderr: str = ""
     error_message: str | None = None
+
+
+def _format_board_preview(board: str, max_items: int = 2) -> str:
+    items = board.split(",")
+    if len(items) <= max_items:
+        return board
+    return f"{', '.join(item.strip() for item in items[:max_items])}, ..."
 
 
 class ExecutionReporter:
@@ -60,11 +68,20 @@ class ExecutionReporter:
         if not self.non_passing:
             return "No errors recorded."
 
-        lines = ["=== Error Log Dump ==="]
+        error_counts = Counter(
+            (entry.status.upper(), entry.error_message or f"Exit code {entry.returncode}")
+            for entry in self.non_passing
+        )
+
+        lines = ["=== Error Summary ==="]
+        for (status, message), count in error_counts.most_common():
+            lines.append(f"- [{status}] {message} (x{count})")
+
+        lines.append("")
+        lines.append("=== Error Log Dump ===")
         for entry in self.non_passing:
             lines.append(f"--- Run #{entry.index} [{entry.status.upper()}] ---")
-            lines.append(f"Size: {entry.size}")
-            lines.append(f"Board: {entry.board}")
+            lines.append(f"Board: {_format_board_preview(entry.board)}")
             if entry.returncode is not None:
                 lines.append(f"Exit code: {entry.returncode}")
             if entry.error_message:
@@ -76,8 +93,9 @@ class ExecutionReporter:
         return "\n".join(lines)
 
     def dump_report(self) -> str:
-        report = [self.summary()]
+        report: list[str] = []
         if self.non_passing:
-            report.append("")
             report.append(self.dump_errors())
+            report.append("")
+        report.append(self.summary())
         return "\n".join(report)
