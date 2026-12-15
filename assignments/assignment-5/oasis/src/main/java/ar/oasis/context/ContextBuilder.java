@@ -100,8 +100,6 @@ public class ContextBuilder {
     private Optional<MethodDeclaration> resolveProjectMethod(MethodCallExpr call) {
         try {
             ResolvedMethodDeclaration resolved = call.resolve();
-            // Only JavaParserMethodDeclaration belongs to our sourceRoot;
-            // ReflectionMethodDeclaration (JDK/libraries) is intentionally skipped.
             if (resolved instanceof JavaParserMethodDeclaration) {
                 return Optional.of(((JavaParserMethodDeclaration) resolved).getWrappedNode());
             }

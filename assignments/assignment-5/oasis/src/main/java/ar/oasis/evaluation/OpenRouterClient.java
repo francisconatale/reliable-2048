@@ -1,7 +1,9 @@
-package ar.oasis.llm;
+package ar.oasis.evaluation;
 
-import ar.oasis.llm.payload.JsonModePayloadStrategy;
-import ar.oasis.llm.payload.PayloadStrategy;
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -13,42 +15,36 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 /**
- * OpenRouter {@code /chat/completions} client in pure Java 8
- * using {@link PayloadStrategy}.
+ * OpenRouter {@code /chat/completions} client in pure Java 8.
  */
-public class OpenAiCompatLlmClient implements LlmClient {
+public class OpenRouterClient {
 
     private static final String OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
     private static final String DEFAULT_MODEL = "openrouter/free";
+    private static final double DEFAULT_TEMPERATURE = 0.2;
+    private static final Gson GSON = new Gson();
 
     private final String apiKey;
     private final String model;
-    private final PayloadStrategy payloadStrategy;
 
-    public OpenAiCompatLlmClient() {
-        this(null, new JsonModePayloadStrategy());
+    public OpenRouterClient() {
+        this(null);
     }
 
-    public OpenAiCompatLlmClient(String modelOverride) {
-        this(modelOverride, new JsonModePayloadStrategy());
-    }
-
-    public OpenAiCompatLlmClient(String modelOverride, PayloadStrategy payloadStrategy) {
-        this.payloadStrategy = payloadStrategy;
-        this.apiKey = EnvLoader.get("OPENROUTER_API_KEY");
+    public OpenRouterClient(String modelOverride) {
+        this.apiKey = System.getenv("OPENROUTER_API_KEY");
         if (this.apiKey == null || this.apiKey.isEmpty()) {
-            throw new IllegalStateException("Missing API key: set OPENROUTER_API_KEY in environment or .env");
+            throw new IllegalStateException("Missing API key: set OPENROUTER_API_KEY in environment");
         }
 
-        String envModel = EnvLoader.get("OASIS_MODEL");
+        String envModel = System.getenv("OASIS_MODEL");
         this.model = (modelOverride != null && !modelOverride.isEmpty())
                 ? modelOverride
                 : (envModel != null && !envModel.isEmpty() ? envModel : DEFAULT_MODEL);
     }
 
-    @Override
     public String chat(String systemPrompt, String userPrompt) throws IOException {
-        String payload = payloadStrategy.buildPayload(model, systemPrompt, userPrompt);
+        String payload = buildPayload(systemPrompt, userPrompt);
 
         HttpURLConnection conn = (HttpURLConnection) new URL(OPENROUTER_URL).openConnection();
         conn.setRequestMethod("POST");
@@ -71,6 +67,29 @@ public class OpenAiCompatLlmClient implements LlmClient {
         return extractAssistantContent(body);
     }
 
+    private String buildPayload(String systemPrompt, String userPrompt) {
+        JsonObject root = new JsonObject();
+        root.addProperty("model", model);
+        root.addProperty("temperature", DEFAULT_TEMPERATURE);
+        JsonObject responseFormat = new JsonObject();
+        responseFormat.addProperty("type", "json_object");
+        root.add("response_format", responseFormat);
+
+        JsonArray messages = new JsonArray();
+        messages.add(message("system", systemPrompt));
+        messages.add(message("user", userPrompt));
+        root.add("messages", messages);
+
+        return GSON.toJson(root);
+    }
+
+    private static JsonObject message(String role, String content) {
+        JsonObject msg = new JsonObject();
+        msg.addProperty("role", role);
+        msg.addProperty("content", content);
+        return msg;
+    }
+
     private static String readStream(InputStream stream) throws IOException {
         if (stream == null) {
             return "";
@@ -86,37 +105,10 @@ public class OpenAiCompatLlmClient implements LlmClient {
     }
 
     private static String extractAssistantContent(String json) {
-        int marker = json.indexOf("\"content\"");
-        if (marker < 0) {
-            return json;
-        }
-        int colon = json.indexOf(':', marker);
-        int startQuote = json.indexOf('"', colon + 1);
-        if (startQuote < 0) {
-            return json;
-        }
-        StringBuilder out = new StringBuilder();
-        boolean escaped = false;
-        for (int i = startQuote + 1; i < json.length(); i++) {
-            char c = json.charAt(i);
-            if (escaped) {
-                switch (c) {
-                    case 'n': out.append('\n'); break;
-                    case 't': out.append('\t'); break;
-                    case 'r': out.append('\r'); break;
-                    case '"': out.append('"'); break;
-                    case '\\': out.append('\\'); break;
-                    default: out.append(c); break;
-                }
-                escaped = false;
-            } else if (c == '\\') {
-                escaped = true;
-            } else if (c == '"') {
-                break;
-            } else {
-                out.append(c);
-            }
-        }
-        return out.toString();
+        JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+        return root.getAsJsonArray("choices")
+                .get(0).getAsJsonObject()
+                .getAsJsonObject("message")
+                .get("content").getAsString();
     }
 }
