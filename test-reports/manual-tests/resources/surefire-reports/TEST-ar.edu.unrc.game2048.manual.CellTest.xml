@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="ar.edu.unrc.game2048.manual.CellTest" time="0.286" tests="36" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.specification.version" value="21"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/home/francisco/reliable-2048/target/test-classes:/home/francisco/reliable-2048/target/classes:/home/francisco/.m2/repository/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar:/home/francisco/reliable-2048/lib/randoop-all-4.3.4.jar:/home/francisco/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.9.2/junit-jupiter-api-5.9.2.jar:/home/francisco/.m2/repository/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar:/home/francisco/.m2/repository/org/junit/platform/junit-platform-commons/1.9.2/junit-platform-commons-1.9.2.jar:/home/francisco/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/francisco/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.9.2/junit-jupiter-engine-5.9.2.jar:/home/francisco/.m2/repository/org/junit/platform/junit-platform-engine/1.9.2/junit-platform-engine-1.9.2.jar:/home/francisco/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.9.2/junit-jupiter-params-5.9.2.jar:/home/francisco/.m2/repository/org/evosuite/evosuite-standalone-runtime/1.0.6/evosuite-standalone-runtime-1.0.6.jar:/home/francisco/.m2/repository/org/mockito/mockito-core/4.11.0/mockito-core-4.11.0.jar:/home/francisco/.m2/repository/net/bytebuddy/byte-buddy/1.12.19/byte-buddy-1.12.19.jar:/home/francisco/.m2/repository/net/bytebuddy/byte-buddy-agent/1.12.19/byte-buddy-agent-1.12.19.jar:/home/francisco/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/francisco/.m2/repository/org/mockito/mockito-junit-jupiter/4.11.0/mockito-junit-jupiter-4.11.0.jar:/home/francisco/.m2/repository/org/junit/vintage/junit-vintage-engine/5.9.2/junit-vintage-engine-5.9.2.jar:/home/francisco/.m2/repository/junit/junit/4.13.2/junit-4.13.2.jar:/home/francisco/.m2/repository/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:/home/francisco/.m2/repository/org/junit/platform/junit-platform-launcher/1.9.2/junit-platform-launcher-1.9.2.jar:"/>
+    <property name="java.vm.vendor" value="Arch Linux"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://openjdk.org/"/>
+    <property name="os.name" value="Linux"/>
+    <property name="java.vm.specification.version" value="21"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="user.country" value="AR"/>
+    <property name="sun.boot.library.path" value="/usr/lib/jvm/java-21-openjdk/lib"/>
+    <property name="sun.java.command" value="/home/francisco/reliable-2048/target/surefire/surefirebooter-20261216162918690_3.jar /home/francisco/reliable-2048/target/surefire 2026-12-16T16-29-18_268-jvmRun1 surefire-20261216162918690_1tmp surefire_0-20261216162918690_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/home/francisco/reliable-2048/target/test-classes:/home/francisco/reliable-2048/target/classes:/home/francisco/.m2/repository/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar:/home/francisco/reliable-2048/lib/randoop-all-4.3.4.jar:/home/francisco/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.9.2/junit-jupiter-api-5.9.2.jar:/home/francisco/.m2/repository/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar:/home/francisco/.m2/repository/org/junit/platform/junit-platform-commons/1.9.2/junit-platform-commons-1.9.2.jar:/home/francisco/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/francisco/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.9.2/junit-jupiter-engine-5.9.2.jar:/home/francisco/.m2/repository/org/junit/platform/junit-platform-engine/1.9.2/junit-platform-engine-1.9.2.jar:/home/francisco/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.9.2/junit-jupiter-params-5.9.2.jar:/home/francisco/.m2/repository/org/evosuite/evosuite-standalone-runtime/1.0.6/evosuite-standalone-runtime-1.0.6.jar:/home/francisco/.m2/repository/org/mockito/mockito-core/4.11.0/mockito-core-4.11.0.jar:/home/francisco/.m2/repository/net/bytebuddy/byte-buddy/1.12.19/byte-buddy-1.12.19.jar:/home/francisco/.m2/repository/net/bytebuddy/byte-buddy-agent/1.12.19/byte-buddy-agent-1.12.19.jar:/home/francisco/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/francisco/.m2/repository/org/mockito/mockito-junit-jupiter/4.11.0/mockito-junit-jupiter-4.11.0.jar:/home/francisco/.m2/repository/org/junit/vintage/junit-vintage-engine/5.9.2/junit-vintage-engine-5.9.2.jar:/home/francisco/.m2/repository/junit/junit/4.13.2/junit-4.13.2.jar:/home/francisco/.m2/repository/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:/home/francisco/.m2/repository/org/junit/platform/junit-platform-launcher/1.9.2/junit-platform-launcher-1.9.2.jar:"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/home/francisco"/>
+    <property name="user.language" value="es"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-10-24"/>
+    <property name="java.home" value="/usr/lib/jvm/java-21-openjdk"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/home/francisco/reliable-2048"/>
+    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="surefire.real.class.path" value="/home/francisco/reliable-2048/target/surefire/surefirebooter-20261216162918690_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="21.0.13.0.3+1"/>
+    <property name="user.name" value="francisco"/>
+    <property name="stdout.encoding" value="UTF-8"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="7.2.11-arch1-1"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="localRepository" value="/home/francisco/.m2/repository"/>
+    <property name="java.vendor.url.bug" value="https://bugreport.java.com/bugreport/"/>
+    <property name="java.io.tmpdir" value="/tmp"/>
+    <property name="java.version" value="21.0.13.0.3"/>
+    <property name="user.dir" value="/home/francisco/reliable-2048"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib"/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="stderr.encoding" value="UTF-8"/>
+    <property name="java.vendor" value="Arch Linux"/>
+    <property name="java.vm.version" value="21.0.13.0.3+1"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="65.0"/>
+  </properties>
+  <testcase name="rejectsInvalidCellValue(int)[1]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.045"/>
+  <testcase name="rejectsInvalidCellValue(int)[2]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="rejectsInvalidCellValue(int)[3]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="rejectsInvalidCellValue(int)[4]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.002"/>
+  <testcase name="rejectsInvalidCellValue(int)[5]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="rejectsInvalidCellValue(int)[6]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="rejectsInvalidCellValue(int)[7]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="rejectsInvalidCellValue(int)[8]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.002"/>
+  <testcase name="emptyCellValueIsZero" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.002"/>
+  <testcase name="tileCellSatisfiesRepresentationInvariant" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="mergeWithRejectsNull" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="toStringFormatsEmptyAndTileCells(int, String)[1]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.008"/>
+  <testcase name="toStringFormatsEmptyAndTileCells(int, String)[2]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.002"/>
+  <testcase name="cellsWithSameValueAreEqual" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.002"/>
+  <testcase name="canMergeWithRejectsNull" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.002"/>
+  <testcase name="emptyCellSatisfiesRepresentationInvariant" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="cellsWithSameValueHaveSameHashCode" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="cellIsNotEqualToNull" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.003"/>
+  <testcase name="mergeWithRejectsDifferentValues" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.003"/>
+  <testcase name="tileCannotMergeWithEmptyCell" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.002"/>
+  <testcase name="cellIsNotEqualToDifferentType" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="cellsWithDifferentValuesAreNotEqual" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.004"/>
+  <testcase name="mergesEqualCellsIntoSum(int, int)[1]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.007"/>
+  <testcase name="mergesEqualCellsIntoSum(int, int)[2]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.002"/>
+  <testcase name="mergesEqualCellsIntoSum(int, int)[3]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.002"/>
+  <testcase name="mergesEqualCellsIntoSum(int, int)[4]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.002"/>
+  <testcase name="mergesEqualCellsIntoSum(int, int)[5]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="mergesEqualCellsIntoSum(int, int)[6]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="mergesEqualCellsIntoSum(int, int)[7]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.002"/>
+  <testcase name="mergesEqualCellsIntoSum(int, int)[8]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="mergesEqualCellsIntoSum(int, int)[9]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.002"/>
+  <testcase name="mergesEqualCellsIntoSum(int, int)[10]" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="emptyCellIsEmpty" classname="ar.edu.unrc.game2048.manual.CellTest" time="0"/>
+  <testcase name="emptyCellCannotMergeWithEmptyCell" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="tileHashCodeIsNonZero" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+  <testcase name="cellsWithDifferentValuesCannotMerge" classname="ar.edu.unrc.game2048.manual.CellTest" time="0.001"/>
+</testsuite>

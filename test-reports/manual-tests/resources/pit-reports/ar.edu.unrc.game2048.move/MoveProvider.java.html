@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+    <link rel="stylesheet" type="text/css" href="../style.css">
+</head>
+<body>
+
+
+<h1>MoveProvider.java</h1>
+
+<table class="src">
+
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_1'/>
+1
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_1'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>package ar.edu.unrc.game2048.move;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_2'/>
+2
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_2'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_3'/>
+3
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_3'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>import ar.edu.unrc.game2048.model.Direction;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_4'/>
+4
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_4'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>import java.util.EnumMap;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_5'/>
+5
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_5'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>import java.util.Map;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_6'/>
+6
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_6'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+
+<tr>
+<td class='uncovered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_7'/>
+7
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_7'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='uncovered'><pre><span  class=''>public class MoveProvider {</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_8'/>
+8
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_8'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_9'/>
+9
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_9'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    private static final boolean BY_COLUMN = true;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_10'/>
+10
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_10'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    private static final boolean BY_ROW = false;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_11'/>
+11
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_11'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    private static final boolean REVERSED = true;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_12'/>
+12
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_12'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    private static final boolean NORMAL = false;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_13'/>
+13
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_13'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_14'/>
+14
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_14'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    private static final Map&#60;Direction, Move&#62; providers = new EnumMap&#60;&#62;(Direction.class);</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_15'/>
+15
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_15'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_16'/>
+16
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_16'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    static {</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_17'/>
+17
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_17'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>        providers.put(Direction.UP, new Move(BY_COLUMN, NORMAL));</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_18'/>
+18
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_18'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>        providers.put(Direction.DOWN, new Move(BY_COLUMN, REVERSED));</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_19'/>
+19
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_19'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>        providers.put(Direction.LEFT, new Move(BY_ROW, NORMAL));</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_20'/>
+20
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_20'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>        providers.put(Direction.RIGHT, new Move(BY_ROW, REVERSED));</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_21'/>
+21
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_21'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    }</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_22'/>
+22
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_22'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_23'/>
+23
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_23'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    public static Move provide(Direction direction) {</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_24'/>
+24
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_24'>1</a>
+<span>
+1. provide : replaced return value with null for ar/edu/unrc/game2048/move/MoveProvider::provide &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>        return providers.get(direction);</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_25'/>
+25
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_25'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    }</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@141234df_26'/>
+26
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@141234df_26'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>}</span></pre></td></tr>
+
+
+
+<tr><td></td><td></td><td><h2>Mutations</h2></td></tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@141234df_24'>24</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@141234df_24'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>provide<br/><b>Killed by : </b>ar.edu.unrc.game2048.manual.BoardTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.BoardTest]/[test-template:moveReportsWhetherBoardChanged(int, int, ar.edu.unrc.game2048.model.Direction, boolean)]/[test-template-invocation:#3]</span></span> replaced return value with null for ar/edu/unrc/game2048/move/MoveProvider::provide &rarr; KILLED</p> 
+</td>
+</tr>
+
+</table>
+
+
+<h2>Active mutators</h2>
+<ul>
+<li class='mutator'>CONDITIONALS_BOUNDARY</li>
+<li class='mutator'>EMPTY_RETURNS</li>
+<li class='mutator'>FALSE_RETURNS</li>
+<li class='mutator'>INCREMENTS</li>
+<li class='mutator'>INVERT_NEGS</li>
+<li class='mutator'>MATH</li>
+<li class='mutator'>NEGATE_CONDITIONALS</li>
+<li class='mutator'>NULL_RETURNS</li>
+<li class='mutator'>PRIMITIVE_RETURNS</li>
+<li class='mutator'>TRUE_RETURNS</li>
+<li class='mutator'>VOID_METHOD_CALLS</li>
+
+</ul>
+
+<h2>Tests examined</h2>
+<ul>
+<li>ar.edu.unrc.game2048.manual.BoardTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.BoardTest]/[test-template:moveReportsWhetherBoardChanged(int, int, ar.edu.unrc.game2048.model.Direction, boolean)]/[test-template-invocation:#3] (1 ms)</li><li>ar.edu.unrc.game2048.manual.GameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameTest]/[method:moveOnFullBoardReportsNotMoved()] (0 ms)</li><li>ar.edu.unrc.game2048.manual.BoardTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.BoardTest]/[test-template:moveReportsWhetherBoardChanged(int, int, ar.edu.unrc.game2048.model.Direction, boolean)]/[test-template-invocation:#2] (1 ms)</li><li>ar.edu.unrc.game2048.manual.BoardTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.BoardTest]/[test-template:moveReportsWhetherBoardChanged(int, int, ar.edu.unrc.game2048.model.Direction, boolean)]/[test-template-invocation:#4] (1 ms)</li><li>ar.edu.unrc.game2048.manual.GameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameTest]/[method:moveOnFullBoardDoesNotSpawnTile()] (0 ms)</li><li>ar.edu.unrc.game2048.manual.BoardTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.BoardTest]/[test-template:moveUpdatesBoardState(java.lang.String, java.lang.String, ar.edu.unrc.game2048.model.Direction, java.lang.String)]/[test-template-invocation:#2] (1 ms)</li><li>ar.edu.unrc.game2048.manual.BoardTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.BoardTest]/[test-template:moveUpdatesBoardState(java.lang.String, java.lang.String, ar.edu.unrc.game2048.model.Direction, java.lang.String)]/[test-template-invocation:#3] (1 ms)</li><li>ar.edu.unrc.game2048.manual.BoardTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.BoardTest]/[test-template:moveUpdatesBoardState(java.lang.String, java.lang.String, ar.edu.unrc.game2048.model.Direction, java.lang.String)]/[test-template-invocation:#6] (1 ms)</li><li>ar.edu.unrc.game2048.manual.BoardTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.BoardTest]/[test-template:moveUpdatesBoardState(java.lang.String, java.lang.String, ar.edu.unrc.game2048.model.Direction, java.lang.String)]/[test-template-invocation:#5] (1 ms)</li><li>ar.edu.unrc.game2048.manual.BoardTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.BoardTest]/[test-template:moveUpdatesBoardState(java.lang.String, java.lang.String, ar.edu.unrc.game2048.model.Direction, java.lang.String)]/[test-template-invocation:#7] (1 ms)</li><li>ar.edu.unrc.game2048.manual.BoardTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.BoardTest]/[test-template:moveUpdatesBoardState(java.lang.String, java.lang.String, ar.edu.unrc.game2048.model.Direction, java.lang.String)]/[test-template-invocation:#4] (2 ms)</li><li>ar.edu.unrc.game2048.manual.GameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameTest]/[method:moveDoesNotSpawnWhenSpawnerReturnsNull()] (1 ms)</li><li>ar.edu.unrc.game2048.manual.GameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameTest]/[test-template:randomSpawnerSelectsTileValueFromRandomValue(double, int)]/[test-template-invocation:#2] (0 ms)</li><li>ar.edu.unrc.game2048.manual.GameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameTest]/[method:mergingTwo1024TilesMakesGameWinning()] (0 ms)</li><li>ar.edu.unrc.game2048.manual.GameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameTest]/[method:scoreAccumulatesAcrossConsecutiveMoves()] (0 ms)</li><li>ar.edu.unrc.game2048.manual.GameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameTest]/[method:spawnedTileUsesIndexProvidedBySpawner()] (2 ms)</li><li>ar.edu.unrc.game2048.manual.GameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameTest]/[test-template:moveUpdatesScore(java.lang.String, java.lang.String, ar.edu.unrc.game2048.model.Direction, int)]/[test-template-invocation:#2] (0 ms)</li><li>ar.edu.unrc.game2048.manual.RegressionGameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.RegressionGameTest]/[method:moveDownMergesColumn()] (0 ms)</li><li>ar.edu.unrc.game2048.manual.GameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameTest]/[method:gamesWithSameSeedEndWithSameBoardAfterSameMoves()] (1 ms)</li><li>ar.edu.unrc.game2048.manual.GameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameTest]/[test-template:moveUpdatesScore(java.lang.String, java.lang.String, ar.edu.unrc.game2048.model.Direction, int)]/[test-template-invocation:#3] (0 ms)</li><li>ar.edu.unrc.game2048.manual.GameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameTest]/[test-template:moveUpdatesScore(java.lang.String, java.lang.String, ar.edu.unrc.game2048.model.Direction, int)]/[test-template-invocation:#4] (0 ms)</li><li>ar.edu.unrc.game2048.manual.RegressionGameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.RegressionGameTest]/[method:moveDownUpdatesScore()] (1 ms)</li><li>ar.edu.unrc.game2048.manual.BoardTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.BoardTest]/[test-template:moveUpdatesBoardState(java.lang.String, java.lang.String, ar.edu.unrc.game2048.model.Direction, java.lang.String)]/[test-template-invocation:#1] (8 ms)</li><li>ar.edu.unrc.game2048.manual.GameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameTest]/[test-template:moveUpdatesScore(java.lang.String, java.lang.String, ar.edu.unrc.game2048.model.Direction, int)]/[test-template-invocation:#1] (6 ms)</li><li>ar.edu.unrc.game2048.manual.RegressionGameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.RegressionGameTest]/[method:moveOnFullBoardLeavesBoardFull()] (0 ms)</li><li>ar.edu.unrc.game2048.manual.GameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameTest]/[test-template:randomSpawnerSelectsTileValueFromRandomValue(double, int)]/[test-template-invocation:#1] (8 ms)</li><li>ar.edu.unrc.game2048.manual.GameControllerTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameControllerTest]/[test-template:directionCommandMovesTile(java.lang.String, int, int, int, int)]/[test-template-invocation:#2] (3 ms)</li><li>ar.edu.unrc.game2048.manual.BoardTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.BoardTest]/[test-template:moveReportsWhetherBoardChanged(int, int, ar.edu.unrc.game2048.model.Direction, boolean)]/[test-template-invocation:#1] (13 ms)</li><li>ar.edu.unrc.game2048.manual.GameControllerTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameControllerTest]/[test-template:directionCommandMovesTile(java.lang.String, int, int, int, int)]/[test-template-invocation:#4] (3 ms)</li><li>ar.edu.unrc.game2048.manual.GameControllerTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameControllerTest]/[test-template:directionCommandMovesTile(java.lang.String, int, int, int, int)]/[test-template-invocation:#3] (3 ms)</li><li>ar.edu.unrc.game2048.manual.EndToEndGameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.EndToEndGameTest]/[method:moveWithNoEffectShowsNoTilesMovedMessage()] (1 ms)</li><li>ar.edu.unrc.game2048.manual.GameControllerTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameControllerTest]/[method:continuesPlayingAfterWinningTileIsReached()] (3 ms)</li><li>ar.edu.unrc.game2048.manual.GameControllerTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.GameControllerTest]/[test-template:directionCommandMovesTile(java.lang.String, int, int, int, int)]/[test-template-invocation:#1] (6 ms)</li><li>ar.edu.unrc.game2048.manual.EndToEndGameTest.[engine:junit-jupiter]/[class:ar.edu.unrc.game2048.manual.EndToEndGameTest]/[method:moveCommandShowsTileMovedMessage()] (5 ms)</li>
+</ul>
+
+<br/>
+
+Report generated by <a href='https://pitest.org'>PIT</a> 1.15.0
+
+</body>
+</html>

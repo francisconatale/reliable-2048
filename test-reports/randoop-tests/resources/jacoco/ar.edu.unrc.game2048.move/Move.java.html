@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Move.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">2048-game</a> &gt; <a href="index.source.html" class="el_package">ar.edu.unrc.game2048.move</a> &gt; <span class="el_source">Move.java</span></div><h1>Move.java</h1><pre class="source lang-java linenums">package ar.edu.unrc.game2048.move;
+
+import ar.edu.unrc.game2048.model.Cell;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Movement strategy for sliding and merging tiles along a row or column.
+ */
+public class Move {
+
+    private final boolean column;
+    private final boolean reversed;
+
+<span class="nc" id="L16">    public Move(boolean column, boolean reversed) {</span>
+<span class="nc" id="L17">        this.column = column;</span>
+<span class="nc" id="L18">        this.reversed = reversed;</span>
+<span class="nc" id="L19">    }</span>
+
+    /**
+     * Executes the move on the board's grid and returns the points earned from merges.
+     */
+    public int execute(Cell[][] grid) {
+<span class="nc" id="L25">        int size = grid.length;</span>
+<span class="nc" id="L26">        int totalPoints = 0;</span>
+<span class="nc bnc" id="L27" title="All 2 branches missed.">        for (int i = 0; i &lt; size; i++) {</span>
+<span class="nc" id="L28">            totalPoints += slideLine(i, grid, size);</span>
+        }
+<span class="nc" id="L30">        return totalPoints;</span>
+    }
+
+    private int slideLine(int index, Cell[][] grid, int size) {
+<span class="nc" id="L34">        List&lt;Cell&gt; line = extractLine(index, grid, size);</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">        if (reversed) {</span>
+<span class="nc" id="L36">            Collections.reverse(line);</span>
+        }
+
+<span class="nc" id="L39">        List&lt;Cell&gt; merged = new ArrayList&lt;&gt;(size);</span>
+<span class="nc" id="L40">        int points = mergeLine(line, merged, size);</span>
+
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (reversed) {</span>
+<span class="nc" id="L43">            Collections.reverse(merged);</span>
+        }
+<span class="nc" id="L45">        writeLine(index, grid, merged, size);</span>
+<span class="nc" id="L46">        return points;</span>
+    }
+
+    private List&lt;Cell&gt; extractLine(int index, Cell[][] grid, int size) {
+<span class="nc" id="L50">        List&lt;Cell&gt; line = new ArrayList&lt;&gt;(size);</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        for (int j = 0; j &lt; size; j++) {</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">            Cell c = column ? grid[j][index] : grid[index][j];</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">            if (!c.isEmpty()) {</span>
+<span class="nc" id="L54">                line.add(c);</span>
+            }
+        }
+<span class="nc" id="L57">        return line;</span>
+    }
+
+    private void writeLine(int index, Cell[][] grid, List&lt;Cell&gt; line, int size) {
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        for (int j = 0; j &lt; size; j++) {</span>
+<span class="nc bnc" id="L62" title="All 2 branches missed.">            if (column) {</span>
+<span class="nc" id="L63">                grid[j][index] = line.get(j);</span>
+<span class="nc" id="L64">            } else {</span>
+<span class="nc" id="L65">                grid[index][j] = line.get(j);</span>
+            }
+        }
+<span class="nc" id="L68">    }</span>
+
+    private int mergeLine(List&lt;Cell&gt; line, List&lt;Cell&gt; merged, int size) {
+<span class="nc" id="L71">        int points = 0;</span>
+<span class="nc" id="L72">        int i = 0;</span>
+<span class="nc bnc" id="L73" title="All 2 branches missed.">        while (i &lt; line.size()) {</span>
+<span class="nc bnc" id="L74" title="All 4 branches missed.">            if (i + 1 &lt; line.size() &amp;&amp; line.get(i).canMergeWith(line.get(i + 1))) {</span>
+<span class="nc" id="L75">                Cell combined = line.get(i).mergeWith(line.get(i + 1));</span>
+<span class="nc" id="L76">                merged.add(combined);</span>
+<span class="nc" id="L77">                points += combined.getValue();</span>
+<span class="nc" id="L78">                i += 2;</span>
+<span class="nc" id="L79">            } else {</span>
+<span class="nc" id="L80">                merged.add(line.get(i));</span>
+<span class="nc" id="L81">                i++;</span>
+            }
+        }
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        while (merged.size() &lt; size) {</span>
+<span class="nc" id="L85">            merged.add(Cell.EMPTY);</span>
+        }
+<span class="nc" id="L87">        return points;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

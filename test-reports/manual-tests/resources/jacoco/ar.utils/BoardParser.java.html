@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BoardParser.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">2048-game</a> &gt; <a href="index.source.html" class="el_package">ar.utils</a> &gt; <span class="el_source">BoardParser.java</span></div><h1>BoardParser.java</h1><pre class="source lang-java linenums">package ar.utils;
+
+import java.util.Arrays;
+
+import ar.edu.unrc.game2048.model.Board;
+import ar.edu.unrc.game2048.model.Cell;
+
+<span class="nc" id="L8">public class BoardParser {</span>
+    public static Board parse(String[] boardToParse) {
+<span class="fc bfc" id="L10" title="All 4 branches covered.">        if (boardToParse == null || boardToParse.length == 0) {</span>
+<span class="fc" id="L11">            throw new IllegalArgumentException(&quot;Board elements cannot be null or empty&quot;);</span>
+        }
+<span class="fc" id="L13">        String[] cleaned = Arrays.stream(boardToParse)</span>
+<span class="fc" id="L14">                .map(String::trim)</span>
+<span class="fc bfc" id="L15" title="All 2 branches covered.">                .filter(s -&gt; !s.isEmpty())</span>
+<span class="fc" id="L16">                .toArray(String[]::new);</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        if (cleaned.length == 0) {</span>
+<span class="fc" id="L18">            throw new IllegalArgumentException(&quot;Board elements cannot be empty&quot;);</span>
+        }
+<span class="fc" id="L20">        int totalCells = cleaned.length;</span>
+<span class="fc" id="L21">        int size = (int) Math.round(Math.sqrt(totalCells));</span>
+<span class="pc bpc" id="L22" title="1 of 4 branches missed.">        if (size * size != totalCells || size &lt;= 0) {</span>
+<span class="fc" id="L23">            throw new IllegalArgumentException(</span>
+                &quot;Board elements count must be a positive perfect square. Got &quot; + totalCells + &quot; cells.&quot;
+            );
+        }
+<span class="fc" id="L27">        Board board = new Board(size);</span>
+
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        for (int i = 0; i &lt; cleaned.length; i++) {</span>
+<span class="fc" id="L30">            int row = i / size;</span>
+<span class="fc" id="L31">            int col = i % size;</span>
+
+<span class="fc" id="L33">            int value = Integer.parseInt(cleaned[i]);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            Cell cell = (value == 0) ? Cell.EMPTY : new Cell(value);</span>
+
+<span class="fc" id="L36">            board.setCell(row, col, cell);</span>
+        }
+
+<span class="fc" id="L39">        return board;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

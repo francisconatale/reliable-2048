@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">2048-game</a> &gt; <a href="index.source.html" class="el_package">ar.edu.unrc.game2048.controller</a> &gt; <span class="el_source">GameController.java</span></div><h1>GameController.java</h1><pre class="source lang-java linenums">package ar.edu.unrc.game2048.controller;
+
+import ar.edu.unrc.game2048.model.Direction;
+import ar.edu.unrc.game2048.model.Game;
+import ar.edu.unrc.game2048.view.GameView;
+import java.util.Objects;
+
+/**
+ * Controller that coordinates the {@link Game} model and the {@link GameView}.
+ */
+public class GameController {
+
+    private static final String QUIT_COMMAND = &quot;Q&quot;;
+
+    private final Game game;
+    private final GameView view;
+
+<span class="fc" id="L18">    public GameController(Game game, GameView view) {</span>
+<span class="fc" id="L19">        this.game = Objects.requireNonNull(game, &quot;game must not be null&quot;);</span>
+<span class="nc" id="L20">        this.view = Objects.requireNonNull(view, &quot;view must not be null&quot;);</span>
+<span class="nc" id="L21">    }</span>
+
+    /**
+     * Runs the main game loop until the player quits or no more moves are available.
+     */
+    public void play() {
+<span class="nc" id="L27">        view.showWelcome();</span>
+
+        try {
+<span class="nc bnc" id="L30" title="All 2 branches missed.">            while (!game.isLosing()) {</span>
+<span class="nc" id="L31">                renderTurnState();</span>
+<span class="nc" id="L32">                view.showMovePrompt();</span>
+
+<span class="nc" id="L34">                String input = view.readCommand().trim().toUpperCase();</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">                if (QUIT_COMMAND.equals(input)) {</span>
+<span class="nc" id="L36">                    view.showQuitMessage(game.getScore());</span>
+<span class="nc" id="L37">                    return;</span>
+                }
+
+<span class="nc" id="L40">                Direction direction = parseDirection(input);</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">                if (direction == null) {</span>
+<span class="nc" id="L42">                    view.showInvalidInput();</span>
+<span class="nc" id="L43">                    continue;</span>
+                }
+
+<span class="nc" id="L46">                boolean moved = game.move(direction);</span>
+<span class="nc" id="L47">                view.showMoveResult(moved);</span>
+            }
+
+<span class="nc" id="L50">            renderTurnState();</span>
+<span class="nc" id="L51">            view.showGameOver(game.getScore());</span>
+<span class="nc" id="L52">        } finally {</span>
+<span class="nc" id="L53">            view.close();</span>
+        }
+<span class="nc" id="L55">    }</span>
+
+    private Direction parseDirection(String input) {
+<span class="nc bnc" id="L58" title="All 5 branches missed.">        switch (input) {</span>
+<span class="nc" id="L59">            case &quot;W&quot;: return Direction.UP;</span>
+<span class="nc" id="L60">            case &quot;S&quot;: return Direction.DOWN;</span>
+<span class="nc" id="L61">            case &quot;A&quot;: return Direction.LEFT;</span>
+<span class="nc" id="L62">            case &quot;D&quot;: return Direction.RIGHT;</span>
+<span class="nc" id="L63">            default: return null;</span>
+        }
+    }
+
+    private void renderTurnState() {
+<span class="nc" id="L68">        view.showBoard(game);</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        if (game.isWinning()) {</span>
+<span class="nc" id="L70">            view.showWinMessage();</span>
+        }
+<span class="nc" id="L72">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>
