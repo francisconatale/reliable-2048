@@ -1,12 +1,10 @@
 package ar.edu.unrc.game2048;
 
+import ar.edu.unrc.game2048.move.MoveProvider;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Objects;
-import java.util.Random;
 import java.util.Set;
-
-import ar.edu.unrc.game2048.move.MoveProvider;
 import randoop.CheckRep;
 
 /**
@@ -22,38 +20,19 @@ import randoop.CheckRep;
  * Thread-safety: This class is not thread-safe.
  */
 public class Board {
-  
+
     public static final int DEFAULT_SIZE = 4;
     public static final int MAX_SIZE = 300;
-    public static final int WINNING_VALUE = 2048;
+
     private final int size;
     private final Cell[][] grid;
-    private Score score;
-    private boolean determinist;
-    private Random random;
 
     public Board() {
-        this(DEFAULT_SIZE, false);
-    }
-   
-    /**
-     * Creates a new board of the specified size with two random tiles.
-     *
-     * @param size the board size (must be > 0 and <= MAX_SIZE)
-     * @throws IllegalArgumentException if size <= 0 or MAX_SIZE < size
-     */
-    public Board(int size, boolean determinist) {
-        this(size, determinist, new java.util.Random());
+        this(DEFAULT_SIZE);
     }
 
-    public static Board forTesting(int size) {
-        return new Board(size, true, new Random(42L));
-    }
-
-    public Board(int size, boolean determinist, Random random) {
-        if (random == null) {
-            throw new IllegalArgumentException("The param 'random' must not be null");
-        }
+    // @oasis-include
+    public Board(int size) {
         if (size <= 0) {
             throw new IllegalArgumentException("Board size must be positive: " + size);
         }
@@ -63,76 +42,8 @@ public class Board {
 
         this.size = size;
         this.grid = new Cell[size][size];
-        this.score = new Score(0); 
-        this.random = random;
         initializeEmpty();
-        this.determinist = determinist;
-        if(!determinist) {
-            addRandomTile();
-            addRandomTile();
-        }
     }
-
-    private void addRandomTile() {
-        Set<Position> empty = getEmptyPositions();
-        if (empty.isEmpty()) {
-            return;
-        }
-        Position allowedPosition = getRandomPosition(empty);
-        int value = random.nextDouble() < 0.9 ? 2 : 4; // standard rule of the 2048 game
-        setCell(allowedPosition.row, allowedPosition.col, new Cell(value));
-    }
-
-    private Position getRandomPosition(Set<Position> allowedPositions){
-        int randomIndex = (int) (random.nextDouble() * allowedPositions.size());
-        return allowedPositions.stream().skip(randomIndex).findFirst().get();
-    }
-
-    /**
-     * Retorna una copia de la matriz de celdas del tablero para evitar que el estado interno del tablero sea modificado desde fuera.
-     *
-     * @return una nueva matriz de celdas que representa el estado actual del tablero
-     */
-    public Cell[][] getGrid() {
-        Cell[][] copy = new Cell[size][size];
-        for (int r = 0; r < size; r++) {
-            for (int c = 0; c < size; c++) {
-                copy[r][c] = grid[r][c];
-            }
-        }
-        return copy;
-    }
-
-    @CheckRep
-    public boolean repOK() {
-        if (size <= 0 || MAX_SIZE < size || grid == null || grid.length != size
-                || score == null || random == null) {
-            return false;
-        }
-
-        if (score.getScore() < 0) {
-            return false;
-        }
-
-        for (int row = 0; row < size; row++) {
-            if (grid[row] == null || grid[row].length != size) {
-                return false;
-            }
-
-        
-            for (int column = 0; column < size; column++) {
-                if (grid[row][column] == null || !grid[row][column].repOK()) {
-                    return false;
-                }
-
-                if (grid[row][column].isEmpty() && grid[row][column] != Cell.EMPTY) {
-                       return false;
-                }
-            }
-        }
-        return true;
-    }
-
 
     /**
      * Copy constructor - creates a deep copy of another board.
@@ -145,12 +56,7 @@ public class Board {
         }
         this.size = other.size;
         this.grid = new Cell[size][size];
-        this.score = new Score(other.score.getScore());
-        this.determinist = other.determinist;
 
-        // Generador independiente para la copia, para evitar que la copia y el original compartan el mismo estado aleatorio
-        this.random = new java.util.Random();
-        
         for (int row = 0; row < size; row++) {
             for (int col = 0; col < size; col++) {
                 this.grid[row][col] = other.grid[row][col];
@@ -158,70 +64,14 @@ public class Board {
         }
     }
 
-    /**
-     * Initializes the board with all EMPTY cells.
-     */
-    private void initializeEmpty() {
-        for (int r = 0; r < size; r++) {
-            for (int c = 0; c < size; c++) {
-                grid[r][c] = Cell.EMPTY;
-            }
+    public MoveResult move(Direction direction) {
+        if (direction == null) {
+            throw new IllegalArgumentException("direction no puede ser null");
         }
-    }
-
-    /**
-     * Gets the board size (number of rows/columns).
-     *
-     * @return the board size
-     */
-    public int getSize() {
-        return size;
-    }
-
-    /**
-     * Gets the current score.
-     *
-     * @return the score
-     */
-    public int getScore() {
-        return score.getScore();
-    }
-
-    /**
-     * Gets the cell at the specified position.
-     *
-     * @param row the row index (0-based)
-     * @param col the column index (0-based)
-     * @return the cell at the specified position
-     * @throws IndexOutOfBoundsException if row or col is out of bounds
-     */
-    public Cell getCell(int row, int col) {
-        checkBounds(row, col);
-        return grid[row][col];
-    }
-
-    /**
-     * Sets a cell at the specified position.
-     *
-     * @param row the row index (0-based)
-     * @param col the column index (0-based)
-     * @param cell the cell to set (must not be null)
-     * @throws IndexOutOfBoundsException if row or col is out of bounds
-     * @throws IllegalArgumentException if cell is null
-     */
-    public void setCell(int row, int col, Cell cell) {
-        if (cell == null) {
-            throw new IllegalArgumentException("Cell cannot be null");
-        }
-        checkBounds(row, col);
-        grid[row][col] = cell;
-    }
-
-    private void checkBounds(int row, int col) {
-        if (row < 0 || row >= size || col < 0 || col >= size) {
-            throw new ArrayIndexOutOfBoundsException(
-                    "Position (" + row + ", " + col + ") is outside the " + size + "x" + size + " board");
-        }
+        Board previous = new Board(this);
+        int points = MoveProvider.provide(direction).execute(grid);
+        boolean moved = !this.equals(previous);
+        return new MoveResult(moved, points);
     }
 
     /**
@@ -241,86 +91,40 @@ public class Board {
         return empty;
     }
 
-    /**
-     * Checks if the board has any empty cells.
-     *
-     * @return true if there is at least one empty cell
-     */
-    public boolean hasEmptyCells() {
-        for (int r = 0; r < size; r++) {
-            for (int c = 0; c < size; c++) {
-                if (grid[r][c].isEmpty()) {
-                    return true;
-                }
-            }
-        }
-        return false;
+    public int getSize() {
+        return size;
     }
 
-    /**
-     * Checks if the board is in a winning state.
-     * A board is winning if it contains a cell with the WINNING_VALUE (2048).
-     *
-     * @return true if the board contains 2048
-     */
-    public boolean isWinningBoard() {
-        for (int r = 0; r < size; r++) {
-            for (int c = 0; c < size; c++) {
-                if (getCell(r, c).getValue() == WINNING_VALUE) {
-                    return true;
-                }
-            }
-        }
-        return false;
+    public Cell getCell(int row, int col) {
+        checkBounds(row, col);
+        return grid[row][col];
     }
 
-    /**
-     * Checks if the board is in a losing state (game over).
-     * A board is losing if there are no empty cells AND no adjacent cells
-     * (horizontal or vertical) can be merged.
-     *
-     * @return true if the game is over and the player has lost
-     */
-    public boolean isLosingBoard() {
-        if (hasEmptyCells()) {
+    public void setCell(int row, int col, Cell cell) {
+        if (cell == null) {
+            throw new IllegalArgumentException("Cell cannot be null");
+        }
+        checkBounds(row, col);
+        grid[row][col] = cell;
+    }
+
+    @CheckRep
+    public boolean repOK() {
+        if (size <= 0 || MAX_SIZE < size || grid == null || grid.length != size) {
             return false;
         }
-
-        for (int r = 0; r < size; r++) {
-            for (int c = 0; c < size; c++) {
-                Cell current = getCell(r, c);
-                Cell right = getNeighbor(r, c, 0, 1);
-                Cell down  = getNeighbor(r, c, 1, 0);
-
-                if (canMerge(current, right) || canMerge(current, down)) {
+        for (int row = 0; row < size; row++) {
+            if (grid[row] == null || grid[row].length != size) {
+                return false;
+            }
+            for (int column = 0; column < size; column++) {
+                Cell cell = grid[row][column];
+                if (cell == null || !cell.repOK() || (cell.isEmpty() && cell != Cell.EMPTY)) {
                     return false;
                 }
             }
         }
         return true;
-    }
-
-    private Cell getNeighbor(int row, int col, int rowOffset, int colOffset) {
-        int neighborRow = row + rowOffset;
-        int neighborCol = col + colOffset;
-        if (neighborRow >= size || neighborCol >= size) {
-            return null;
-        }
-        return getCell(neighborRow, neighborCol);
-    }
-
-    private boolean canMerge(Cell current, Cell neighbor) {
-        return neighbor != null && current.canMergeWith(neighbor);
-    }
-
-
-    /**
-     * Checks if the board is full (no empty cells).
-     *
-     * @return true if there are no empty cells
-     */
-    public boolean isFull() {
-        return !hasEmptyCells();
     }
 
     /**
@@ -335,14 +139,12 @@ public class Board {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Board board = (Board) o;
-        return size == board.size &&
-                score.getScore() == board.score.getScore() &&
-                Arrays.deepEquals(grid, board.grid);
+        return size == board.size && Arrays.deepEquals(grid, board.grid);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(size, Arrays.deepHashCode(grid), score.getScore());
+        return Objects.hash(size, Arrays.deepHashCode(grid));
     }
 
     /**
@@ -352,46 +154,42 @@ public class Board {
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        sb.append("Score: ").append(score.getScore()).append("\n");
         for (int r = 0; r < size; r++) {
-            sb.append("+");
-            for (int c = 0; c < size; c++) {
-                sb.append("-----+");
-            }
-            sb.append("\n|");
-            for (int c = 0; c < size; c++) {
-                String val = grid[r][c].isEmpty() ? "     " :
-                        String.format("%5d", grid[r][c].getValue());
-                sb.append(val).append("|");
-            }
-            sb.append("\n");
+            appendHorizontalBorder(sb);
+            appendRow(sb, r);
         }
+        appendHorizontalBorder(sb);
+        return sb.toString();
+    }
+
+    private void initializeEmpty() {
+        for (int r = 0; r < size; r++) {
+            Arrays.fill(grid[r], Cell.EMPTY);
+        }
+    }
+
+    private void checkBounds(int row, int col) {
+        if (row < 0 || row >= size || col < 0 || col >= size) {
+            throw new ArrayIndexOutOfBoundsException(
+                    "Position (" + row + ", " + col + ") is outside the " + size + "x" + size + " board");
+        }
+    }
+
+    private void appendHorizontalBorder(StringBuilder sb) {
         sb.append("+");
         for (int c = 0; c < size; c++) {
             sb.append("-----+");
         }
         sb.append("\n");
-        return sb.toString();
     }
 
-
-    public boolean move(Direction direction) {
-        if (direction == null) {
-            throw new IllegalArgumentException("direction no puede ser null");
+    private void appendRow(StringBuilder sb, int row) {
+        sb.append("|");
+        for (int c = 0; c < size; c++) {
+            String val = grid[row][c].isEmpty() ? "     " :
+                    String.format("%5d", grid[row][c].getValue());
+            sb.append(val).append("|");
         }
-        Board previous = new Board(this);
-        MoveProvider.provide(direction).execute(this, grid, score);
-        boolean moved = !this.equals(previous);
-        if (moved && !determinist) {
-            addRandomTile();
-        }
-        return moved;
-    }
-
-    public void setScore(int value) {
-        if (value < 0) {
-            throw new IllegalArgumentException("Score cannot be negative: " + value);
-        }
-        score.setScore(value);
+        sb.append("\n");
     }
 }

@@ -12,7 +12,7 @@ public class BoardParser {
         }
         String[] lines = boardString.trim().split("\\r?\\n");
         int size = lines.length;
-        Board board = new Board(size, deterministic);
+        Board board = new Board(size);
         for (int r = 0; r < size; r++) {
             String[] tokens = lines[r].trim().split("\\s+");
             if (tokens.length != size) {
@@ -64,7 +64,7 @@ public class BoardParser {
                 "Invalid board size. Expected " + (size * size) + " cells for a " + size + "x" + size + " board, but got " + cleaned.length
             );
         }
-        Board board = new Board(size, true);
+        Board board = new Board(size);
 
         for (int i = 0; i < cleaned.length; i++) {
             int row = i / size;

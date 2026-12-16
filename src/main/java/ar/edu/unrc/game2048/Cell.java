@@ -97,9 +97,6 @@ public final class Cell {
      * @throws IllegalArgumentException if the cells cannot be merged
      */
     public Cell mergeWith(Cell other) {
-        if (other == null) {
-            throw new IllegalArgumentException("other no puede ser null");
-        }
         if (!canMergeWith(other)) {
             throw new IllegalArgumentException(
                 "Cannot merge cells: " + this + " and " + other
