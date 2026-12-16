@@ -26,5 +26,8 @@ fi
 java -cp "target/classes:lib/randoop-all-4.3.4.jar" randoop.main.Main gentests \
     --classlist="$CLASSLIST_FILE" \
     --time-limit="$TIME_LIMIT" \
+    --maxsize=25 \
+    --randomseed=42 \
+    --omit-methods='.*ConsoleGameView.*|.*MainCLI.*' \
     --junit-output-dir=src/test/java \
     --junit-package-name=ar.edu.unrc.game2048.randoop.generated

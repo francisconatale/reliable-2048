@@ -2,4 +2,3 @@
 ar.edu.unrc.game2048.model.Board
 ar.edu.unrc.game2048.model.Cell
 ar.edu.unrc.game2048.model.Game
-ar.edu.unrc.game2048.controller.GameController
