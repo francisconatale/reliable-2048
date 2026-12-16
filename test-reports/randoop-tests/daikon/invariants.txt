@@ -1,0 +1,829 @@
+Daikon version 5.9.2, released December 1, 2026; https://plse.cs.washington.edu/daikon.
+Reading declaration files Processing trace data; reading 1 dtrace file:
+
+No return from procedure observed 1126 times.  Unmatched entries are ignored!
+Unterminated calls:
+  ar.edu.unrc.game2048.model.Cell.Cell(int) : 40 invocations
+  ar.edu.unrc.game2048.model.Board.move(ar.edu.unrc.game2048.model.Direction) : 244 invocations
+  ar.edu.unrc.game2048.model.Cell.mergeWith(ar.edu.unrc.game2048.model.Cell) : 62 invocations
+  ar.edu.unrc.game2048.model.Board.Board(int) : 10 invocations
+  ar.edu.unrc.game2048.model.Game.Game(ar.edu.unrc.game2048.model.Board, ar.edu.unrc.game2048.model.Score, ar.edu.unrc.game2048.model.TileSpawner) : 200 invocations
+  ar.edu.unrc.game2048.model.Game.move(ar.edu.unrc.game2048.model.Direction) : 116 invocations
+  ar.edu.unrc.game2048.model.Board.setCell(int, int, ar.edu.unrc.game2048.model.Cell) : 76 invocations
+  ar.edu.unrc.game2048.model.Board.checkBounds(int, int) : 168 invocations
+  ar.edu.unrc.game2048.model.Board.getCell(int, int) : 92 invocations
+  ar.edu.unrc.game2048.model.Cell.canMergeWith(ar.edu.unrc.game2048.model.Cell) : 16 invocations
+  ar.edu.unrc.game2048.model.Game.Game(ar.edu.unrc.game2048.model.Board, ar.edu.unrc.game2048.model.TileSpawner) : 98 invocations
+  ar.edu.unrc.game2048.model.Board.Board(ar.edu.unrc.game2048.model.Board) : 2 invocations
+  ar.edu.unrc.game2048.model.Game.Game(ar.edu.unrc.game2048.model.Board) : 2 invocations
+End of report for procedures not returned from.  Unmatched entries are ignored!
+
+===========================================================================
+ar.edu.unrc.game2048.model.Board:::CLASS
+===========================================================================
+ar.edu.unrc.game2048.model.Board:::OBJECT
+this.size == size(this.grid[])
+this.size >= 1
+this.grid != null
+this.grid.getClass().getName() == ar.edu.unrc.game2048.model.Cell[][].class
+this.grid[] elements != null
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE != size(this.grid[])-1
+ar.edu.unrc.game2048.model.Board.MAX_SIZE >= this.size
+===========================================================================
+ar.edu.unrc.game2048.model.Board.Board():::EXIT
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE == this.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE == size(this.grid[])
+===========================================================================
+ar.edu.unrc.game2048.model.Board.Board(ar.edu.unrc.game2048.model.Board):::ENTER
+other.size == size(other.grid[])
+other != null
+other.size >= 1
+other.grid != null
+other.grid.getClass().getName() == ar.edu.unrc.game2048.model.Cell[][].class
+other.grid[] elements != null
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE != size(other.grid[])-1
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > other.size
+===========================================================================
+ar.edu.unrc.game2048.model.Board.Board(ar.edu.unrc.game2048.model.Board):::EXIT
+this.size == other.size
+this.size == orig(other.size)
+this.size == size(other.grid[])
+this.size == orig(size(other.grid[]))
+this.grid.getClass().getName() == other.grid.getClass().getName()
+this.grid.getClass().getName() == orig(other.grid.getClass().getName())
+other.grid == orig(other.grid)
+other.grid[] == orig(other.grid[])
+other.grid != null
+other.grid[] elements != null
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.size
+===========================================================================
+ar.edu.unrc.game2048.model.Board.Board(int):::ENTER
+size >= 1
+===========================================================================
+ar.edu.unrc.game2048.model.Board.Board(int):::EXIT
+this.size == orig(size)
+===========================================================================
+ar.edu.unrc.game2048.model.Board.appendHorizontalBorder(java.lang.StringBuilder):::ENTER
+this.size one of { 1, 4 }
+sb != null
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE >= this.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.size
+===========================================================================
+ar.edu.unrc.game2048.model.Board.appendHorizontalBorder(java.lang.StringBuilder):::EXIT
+this.size == orig(this.size)
+this.size == orig(size(this.grid[]))
+this.grid == orig(this.grid)
+this.grid.getClass().getName() == orig(this.grid.getClass().getName())
+this.grid[] == orig(this.grid[])
+this.size one of { 1, 4 }
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE >= this.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.size
+===========================================================================
+ar.edu.unrc.game2048.model.Board.appendRow(java.lang.StringBuilder, int):::ENTER
+this.size one of { 1, 4 }
+sb != null
+row >= 0
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE >= this.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE > row
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > row
+row <= size(this.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Board.appendRow(java.lang.StringBuilder, int):::EXIT
+this.size == orig(this.size)
+this.size == orig(size(this.grid[]))
+this.grid == orig(this.grid)
+this.grid.getClass().getName() == orig(this.grid.getClass().getName())
+this.grid[] == orig(this.grid[])
+this.size one of { 1, 4 }
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE >= this.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.size
+orig(row) <= size(this.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Board.checkBounds(int, int):::ENTER
+row >= 0
+col >= 0
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > row
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > col
+row <= size(this.grid[])-1
+col <= size(this.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Board.checkBounds(int, int):::EXIT
+this.size == orig(this.size)
+this.size == orig(size(this.grid[]))
+this.grid == orig(this.grid)
+this.grid.getClass().getName() == orig(this.grid.getClass().getName())
+this.grid[] == orig(this.grid[])
+orig(row) <= size(this.grid[])-1
+orig(col) <= size(this.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Board.equals(java.lang.Object):::ENTER
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.size
+this.grid.getClass().getName() != o.getClass().getName()
+===========================================================================
+ar.edu.unrc.game2048.model.Board.equals(java.lang.Object):::EXIT140
+return == false
+===========================================================================
+ar.edu.unrc.game2048.model.Board.equals(java.lang.Object):::EXIT140;condition="not(return == true)"
+===========================================================================
+ar.edu.unrc.game2048.model.Board.equals(java.lang.Object):::EXIT142
+this.size one of { 4, 52 }
+return == true
+orig(o) != null
+orig(o.getClass().getName()) == ar.edu.unrc.game2048.model.Board.class
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE <= this.size
+===========================================================================
+ar.edu.unrc.game2048.model.Board.equals(java.lang.Object):::EXIT142;condition="return == true"
+===========================================================================
+ar.edu.unrc.game2048.model.Board.equals(java.lang.Object):::EXIT143
+return == false
+orig(o) != null
+orig(o.getClass().getName()) == ar.edu.unrc.game2048.model.Board.class
+===========================================================================
+ar.edu.unrc.game2048.model.Board.equals(java.lang.Object):::EXIT143;condition="not(return == true)"
+===========================================================================
+ar.edu.unrc.game2048.model.Board.equals(java.lang.Object):::EXIT
+this.size == orig(this.size)
+this.size == orig(size(this.grid[]))
+this.grid == orig(this.grid)
+this.grid.getClass().getName() == orig(this.grid.getClass().getName())
+this.grid[] == orig(this.grid[])
+(return == true)  ==>  (ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE <= this.size)
+(return == true)  ==>  (orig(o) != null)
+(return == true)  ==>  (orig(o.getClass().getName()) == ar.edu.unrc.game2048.model.Board.class)
+(return == true)  ==>  (this.size one of { 4, 52 })
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.size
+this.grid.getClass().getName() != orig(o.getClass().getName())
+===========================================================================
+ar.edu.unrc.game2048.model.Board.equals(java.lang.Object):::EXIT;condition="return == true"
+this.size one of { 4, 52 }
+return == true
+orig(o) != null
+orig(o.getClass().getName()) == ar.edu.unrc.game2048.model.Board.class
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE <= this.size
+===========================================================================
+ar.edu.unrc.game2048.model.Board.equals(java.lang.Object):::EXIT;condition="not(return == true)"
+return == false
+===========================================================================
+ar.edu.unrc.game2048.model.Board.getCell(int, int):::ENTER
+row >= 0
+col >= 0
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > row
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > col
+row <= size(this.grid[])-1
+col <= size(this.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Board.getCell(int, int):::EXIT
+this.size == orig(this.size)
+this.size == orig(size(this.grid[]))
+this.grid == orig(this.grid)
+this.grid.getClass().getName() == orig(this.grid.getClass().getName())
+this.grid[] == orig(this.grid[])
+return != null
+return.value one of { 0, 2 }
+ar.edu.unrc.game2048.model.Cell.EMPTY has only one value
+ar.edu.unrc.game2048.model.Cell.EMPTY != null
+ar.edu.unrc.game2048.model.Cell.EMPTY.value == 0
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE > return.value
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > return.value
+return.value >= ar.edu.unrc.game2048.model.Cell.EMPTY.value
+return.value <= size(this.grid[])-1
+ar.edu.unrc.game2048.model.Cell.EMPTY.value <= orig(row)
+ar.edu.unrc.game2048.model.Cell.EMPTY.value <= orig(col)
+ar.edu.unrc.game2048.model.Cell.EMPTY.value <= size(this.grid[])-1
+orig(row) <= size(this.grid[])-1
+orig(col) <= size(this.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Board.getEmptyPositions():::ENTER
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.size
+===========================================================================
+ar.edu.unrc.game2048.model.Board.getEmptyPositions():::EXIT
+this.size == orig(this.size)
+this.size == orig(size(this.grid[]))
+this.grid == orig(this.grid)
+this.grid.getClass().getName() == orig(this.grid.getClass().getName())
+this.grid[] == orig(this.grid[])
+return != null
+return.getClass().getName() == java.util.HashSet.class
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.size
+this.grid.getClass().getName() != return.getClass().getName()
+===========================================================================
+ar.edu.unrc.game2048.model.Board.getSize():::ENTER
+===========================================================================
+ar.edu.unrc.game2048.model.Board.getSize():::EXIT
+this.size == return
+this.grid == orig(this.grid)
+this.grid.getClass().getName() == orig(this.grid.getClass().getName())
+this.grid[] == orig(this.grid[])
+return == orig(this.size)
+return == size(this.grid[])
+return == orig(size(this.grid[]))
+return >= 1
+ar.edu.unrc.game2048.model.Board.MAX_SIZE >= return
+===========================================================================
+ar.edu.unrc.game2048.model.Board.initializeEmpty():::ENTER
+===========================================================================
+ar.edu.unrc.game2048.model.Board.initializeEmpty():::EXIT
+this.size == orig(this.size)
+this.size == orig(size(this.grid[]))
+this.grid == orig(this.grid)
+this.grid.getClass().getName() == orig(this.grid.getClass().getName())
+this.grid[] == orig(this.grid[])
+===========================================================================
+ar.edu.unrc.game2048.model.Board.setCell(int, int, ar.edu.unrc.game2048.model.Cell):::ENTER
+this.size one of { 4, 52, 100 }
+row >= 0
+col >= 0
+cell != null
+cell.value one of { 0, 2, 4 }
+ar.edu.unrc.game2048.model.Cell.EMPTY has only one value
+ar.edu.unrc.game2048.model.Cell.EMPTY != null
+ar.edu.unrc.game2048.model.Cell.EMPTY.value == 0
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE <= this.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE != row
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE >= cell.value
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > row
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > col
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > cell.value
+this.size >= cell.value
+row >= ar.edu.unrc.game2048.model.Cell.EMPTY.value
+row <= size(this.grid[])-1
+col >= ar.edu.unrc.game2048.model.Cell.EMPTY.value
+col <= size(this.grid[])-1
+cell.value >= ar.edu.unrc.game2048.model.Cell.EMPTY.value
+cell.value != size(this.grid[])-1
+ar.edu.unrc.game2048.model.Cell.EMPTY.value < size(this.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Board.setCell(int, int, ar.edu.unrc.game2048.model.Cell):::EXIT
+this.size == orig(this.size)
+this.size == orig(size(this.grid[]))
+this.grid == orig(this.grid)
+this.grid.getClass().getName() == orig(this.grid.getClass().getName())
+this.grid[] == orig(this.grid[])
+cell.value == orig(cell.value)
+ar.edu.unrc.game2048.model.Cell.EMPTY == orig(ar.edu.unrc.game2048.model.Cell.EMPTY)
+ar.edu.unrc.game2048.model.Cell.EMPTY.value == orig(ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+this.size one of { 4, 52, 100 }
+cell.value one of { 0, 2, 4 }
+ar.edu.unrc.game2048.model.Cell.EMPTY has only one value
+ar.edu.unrc.game2048.model.Cell.EMPTY != null
+ar.edu.unrc.game2048.model.Cell.EMPTY.value == 0
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE <= this.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE >= cell.value
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > cell.value
+this.size >= cell.value
+cell.value >= ar.edu.unrc.game2048.model.Cell.EMPTY.value
+cell.value != size(this.grid[])-1
+ar.edu.unrc.game2048.model.Cell.EMPTY.value <= orig(row)
+ar.edu.unrc.game2048.model.Cell.EMPTY.value <= orig(col)
+ar.edu.unrc.game2048.model.Cell.EMPTY.value < size(this.grid[])-1
+orig(row) <= size(this.grid[])-1
+orig(col) <= size(this.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Board.toString():::ENTER
+this.size one of { 1, 4 }
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE >= this.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.size
+===========================================================================
+ar.edu.unrc.game2048.model.Board.toString():::EXIT
+this.size == orig(this.size)
+this.size == orig(size(this.grid[]))
+this.grid == orig(this.grid)
+this.grid.getClass().getName() == orig(this.grid.getClass().getName())
+this.grid[] == orig(this.grid[])
+this.size one of { 1, 4 }
+return != null
+return.toString one of { "+-----+\n|     |\n+-----+\n", "+-----+-----+-----+-----+\n|     |     |     |     |\n+-----+-----+-----+-----+\n|     |     |     |     |\n+-----+-----+-----+-----+\n|     |     |     |     |\n+-----+-----+-----+-----+\n|     |     |     |     |\n+-----+-----+-----+-----+\n" }
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE >= this.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.size
+===========================================================================
+ar.edu.unrc.game2048.model.Cell:::CLASS
+ar.edu.unrc.game2048.model.Cell.EMPTY has only one value
+ar.edu.unrc.game2048.model.Cell.EMPTY != null
+ar.edu.unrc.game2048.model.Cell.EMPTY.value == 0
+===========================================================================
+ar.edu.unrc.game2048.model.Cell:::OBJECT
+this.value >= 0
+this.value >= ar.edu.unrc.game2048.model.Cell.EMPTY.value
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.Cell():::EXIT
+this.value == 0
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.Cell(int):::ENTER
+value >= 2
+value is a power of 2
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.Cell(int):::EXIT
+this.value == orig(value)
+this.value >= 2
+this.value is a power of 2
+this.value > ar.edu.unrc.game2048.model.Cell.EMPTY.value
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.canMergeWith(ar.edu.unrc.game2048.model.Cell):::ENTER
+this.value one of { 0, 4, 32 }
+other != null
+other.value one of { 0, 4, 32 }
+ar.edu.unrc.game2048.model.Cell.EMPTY.value <= other.value
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.canMergeWith(ar.edu.unrc.game2048.model.Cell):::EXIT86
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.canMergeWith(ar.edu.unrc.game2048.model.Cell):::EXIT86;condition="not(return == true)"
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.canMergeWith(ar.edu.unrc.game2048.model.Cell):::EXIT
+this.value == orig(this.value)
+ar.edu.unrc.game2048.model.Cell.EMPTY == orig(ar.edu.unrc.game2048.model.Cell.EMPTY)
+ar.edu.unrc.game2048.model.Cell.EMPTY.value == orig(ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+other.value == orig(other.value)
+this.value one of { 0, 4, 32 }
+other.value one of { 0, 4, 32 }
+return == false
+ar.edu.unrc.game2048.model.Cell.EMPTY.value <= other.value
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.canMergeWith(ar.edu.unrc.game2048.model.Cell):::EXIT;condition="not(return == true)"
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.equals(java.lang.Object):::ENTER
+this.value one of { 0, 4, 32 }
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.equals(java.lang.Object):::EXIT116
+this.value == ar.edu.unrc.game2048.model.Cell.EMPTY.value
+this.value == orig(ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+ar.edu.unrc.game2048.model.Cell.EMPTY == orig(this)
+ar.edu.unrc.game2048.model.Cell.EMPTY == orig(o)
+orig(this) == orig(o)
+this.value == 0
+return == true
+orig(this) has only one value
+orig(o) has only one value
+orig(o.getClass().getName()) == ar.edu.unrc.game2048.model.Cell.class
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.equals(java.lang.Object):::EXIT116;condition="return == true"
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.equals(java.lang.Object):::EXIT117
+return == false
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.equals(java.lang.Object):::EXIT117;condition="not(return == true)"
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.equals(java.lang.Object):::EXIT
+this.value == orig(this.value)
+ar.edu.unrc.game2048.model.Cell.EMPTY == orig(ar.edu.unrc.game2048.model.Cell.EMPTY)
+ar.edu.unrc.game2048.model.Cell.EMPTY.value == orig(ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+(return == false)  ==>  (this.value one of { 0, 4, 32 })
+(return == true)  ==>  (ar.edu.unrc.game2048.model.Cell.EMPTY == orig(o))
+(return == true)  ==>  (ar.edu.unrc.game2048.model.Cell.EMPTY == orig(this))
+(return == true)  ==>  (orig(o) has only one value)
+(return == true)  ==>  (orig(o.getClass().getName()) == ar.edu.unrc.game2048.model.Cell.class)
+(return == true)  ==>  (orig(this) == orig(o))
+(return == true)  ==>  (orig(this) has only one value)
+(return == true)  ==>  (this.value == 0)
+(return == true)  ==>  (this.value == ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+this.value one of { 0, 4, 32 }
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.equals(java.lang.Object):::EXIT;condition="return == true"
+this.value == ar.edu.unrc.game2048.model.Cell.EMPTY.value
+this.value == orig(ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+ar.edu.unrc.game2048.model.Cell.EMPTY == orig(this)
+ar.edu.unrc.game2048.model.Cell.EMPTY == orig(o)
+orig(this) == orig(o)
+this.value == 0
+return == true
+orig(this) has only one value
+orig(o) has only one value
+orig(o.getClass().getName()) == ar.edu.unrc.game2048.model.Cell.class
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.equals(java.lang.Object):::EXIT;condition="not(return == true)"
+return == false
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.getValue():::ENTER
+this.value one of { 0, 2, 4 }
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.getValue():::EXIT
+this.value == return
+ar.edu.unrc.game2048.model.Cell.EMPTY == orig(ar.edu.unrc.game2048.model.Cell.EMPTY)
+ar.edu.unrc.game2048.model.Cell.EMPTY.value == orig(ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+return == orig(this.value)
+return one of { 0, 2, 4 }
+ar.edu.unrc.game2048.model.Cell.EMPTY.value <= return
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.isEmpty():::ENTER
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.isEmpty():::EXIT53
+this.value == ar.edu.unrc.game2048.model.Cell.EMPTY.value
+this.value == orig(ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+ar.edu.unrc.game2048.model.Cell.EMPTY == orig(this)
+this.value == 0
+return == true
+orig(this) has only one value
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.isEmpty():::EXIT53;condition="return == true"
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.isEmpty():::EXIT54
+this.value one of { 2, 4, 32 }
+return == false
+this.value > ar.edu.unrc.game2048.model.Cell.EMPTY.value
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.isEmpty():::EXIT54;condition="not(return == true)"
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.isEmpty():::EXIT
+this.value == orig(this.value)
+ar.edu.unrc.game2048.model.Cell.EMPTY == orig(ar.edu.unrc.game2048.model.Cell.EMPTY)
+ar.edu.unrc.game2048.model.Cell.EMPTY.value == orig(ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+(this.value == 0)  <==>  (return == true)
+(this.value == 0)  <==>  (this.value == ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+(this.value == 0)  ==>  (ar.edu.unrc.game2048.model.Cell.EMPTY == orig(this))
+(this.value == 0)  ==>  (orig(this) has only one value)
+(this.value one of { 2, 4, 32 })  <==>  (return == false)
+(this.value one of { 2, 4, 32 })  <==>  (this.value > ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.isEmpty():::EXIT;condition="return == true"
+this.value == ar.edu.unrc.game2048.model.Cell.EMPTY.value
+this.value == orig(ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+ar.edu.unrc.game2048.model.Cell.EMPTY == orig(this)
+this.value == 0
+return == true
+orig(this) has only one value
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.isEmpty():::EXIT;condition="not(return == true)"
+this.value one of { 2, 4, 32 }
+return == false
+this.value > ar.edu.unrc.game2048.model.Cell.EMPTY.value
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.toString():::ENTER
+this.value one of { 0, 4, 32 }
+===========================================================================
+ar.edu.unrc.game2048.model.Cell.toString():::EXIT
+this.value == orig(this.value)
+ar.edu.unrc.game2048.model.Cell.EMPTY == orig(ar.edu.unrc.game2048.model.Cell.EMPTY)
+ar.edu.unrc.game2048.model.Cell.EMPTY.value == orig(ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+this.value one of { 0, 4, 32 }
+return != null
+return.toString one of { ".", "32", "4" }
+===========================================================================
+ar.edu.unrc.game2048.model.Game:::CLASS
+===========================================================================
+ar.edu.unrc.game2048.model.Game:::OBJECT
+this.board.size == size(this.board.grid[])
+this.board != null
+this.board.grid != null
+this.board.grid.getClass().getName() == ar.edu.unrc.game2048.model.Cell[][].class
+this.board.grid[] elements != null
+this.score != null
+this.score.score == 0
+this.tileSpawner != null
+ar.edu.unrc.game2048.model.Game.WINNING_VALUE > this.board.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE != size(this.board.grid[])-1
+ar.edu.unrc.game2048.model.Board.MAX_SIZE >= this.board.size
+this.board.grid.getClass().getName() != this.tileSpawner.getClass().getName()
+this.score.score <= size(this.board.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Game.Game():::EXIT
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE == this.board.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE == size(this.board.grid[])
+this.tileSpawner.getClass().getName() == ar.edu.unrc.game2048.model.RandomTileSpawner.class
+===========================================================================
+ar.edu.unrc.game2048.model.Game.Game(ar.edu.unrc.game2048.model.Board):::ENTER
+board.size == size(board.grid[])
+board != null
+board.size >= 1
+board.grid != null
+board.grid.getClass().getName() == ar.edu.unrc.game2048.model.Cell[][].class
+board.grid[] elements != null
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE != size(board.grid[])-1
+ar.edu.unrc.game2048.model.Board.MAX_SIZE >= board.size
+===========================================================================
+ar.edu.unrc.game2048.model.Game.Game(ar.edu.unrc.game2048.model.Board):::EXIT
+this.board == orig(board)
+this.board.size == board.size
+this.board.grid == board.grid
+this.board.grid.getClass().getName() == board.grid.getClass().getName()
+this.board.grid[] == board.grid[]
+board.size == orig(board.size)
+board.size == size(this.board.grid[])
+board.size == size(board.grid[])
+board.size == orig(size(board.grid[]))
+board.grid == orig(board.grid)
+board.grid.getClass().getName() == orig(board.grid.getClass().getName())
+board.grid[] == orig(board.grid[])
+this.tileSpawner.getClass().getName() == ar.edu.unrc.game2048.model.NoTileSpawner.class
+board.size >= 1
+board.grid != null
+board.grid.getClass().getName() == ar.edu.unrc.game2048.model.Cell[][].class
+board.grid[] elements != null
+ar.edu.unrc.game2048.model.Game.WINNING_VALUE > board.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE != size(board.grid[])-1
+ar.edu.unrc.game2048.model.Board.MAX_SIZE >= board.size
+this.score.score <= size(board.grid[])-1
+this.tileSpawner.getClass().getName() != board.grid.getClass().getName()
+===========================================================================
+ar.edu.unrc.game2048.model.Game.Game(ar.edu.unrc.game2048.model.Board, ar.edu.unrc.game2048.model.Score, ar.edu.unrc.game2048.model.TileSpawner):::ENTER
+board.size == size(board.grid[])
+board != null
+board.size >= 1
+board.grid != null
+board.grid.getClass().getName() == ar.edu.unrc.game2048.model.Cell[][].class
+board.grid[] elements != null
+score != null
+score.score == 0
+tileSpawner != null
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE != size(board.grid[])-1
+ar.edu.unrc.game2048.model.Board.MAX_SIZE >= board.size
+board.grid.getClass().getName() != tileSpawner.getClass().getName()
+score.score <= size(board.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Game.Game(ar.edu.unrc.game2048.model.Board, ar.edu.unrc.game2048.model.Score, ar.edu.unrc.game2048.model.TileSpawner):::EXIT
+this.board == orig(board)
+this.board.size == board.size
+this.board.grid == board.grid
+this.board.grid.getClass().getName() == board.grid.getClass().getName()
+this.board.grid[] == board.grid[]
+this.score == orig(score)
+this.score.score == score.score
+this.tileSpawner == orig(tileSpawner)
+this.tileSpawner.getClass().getName() == orig(tileSpawner.getClass().getName())
+board.size == orig(board.size)
+board.size == size(this.board.grid[])
+board.size == size(board.grid[])
+board.size == orig(size(board.grid[]))
+board.grid == orig(board.grid)
+board.grid.getClass().getName() == orig(board.grid.getClass().getName())
+board.grid[] == orig(board.grid[])
+score.score == orig(score.score)
+board.size >= 1
+board.grid != null
+board.grid.getClass().getName() == ar.edu.unrc.game2048.model.Cell[][].class
+board.grid[] elements != null
+score.score == 0
+ar.edu.unrc.game2048.model.Game.WINNING_VALUE > board.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE != size(board.grid[])-1
+ar.edu.unrc.game2048.model.Board.MAX_SIZE >= board.size
+this.tileSpawner.getClass().getName() != board.grid.getClass().getName()
+score.score <= size(board.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Game.getBoard():::ENTER
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.board.size
+===========================================================================
+ar.edu.unrc.game2048.model.Game.getBoard():::EXIT
+this.board == return
+this.board.size == return.size
+this.board.grid == return.grid
+this.board.grid.getClass().getName() == return.grid.getClass().getName()
+this.board.grid[] == return.grid[]
+this.score == orig(this.score)
+this.score.score == orig(this.score.score)
+this.tileSpawner == orig(this.tileSpawner)
+this.tileSpawner.getClass().getName() == orig(this.tileSpawner.getClass().getName())
+return == orig(this.board)
+return.size == orig(this.board.size)
+return.size == size(this.board.grid[])
+return.size == size(return.grid[])
+return.size == orig(size(this.board.grid[]))
+return.grid == orig(this.board.grid)
+return.grid.getClass().getName() == orig(this.board.grid.getClass().getName())
+return.grid[] == orig(this.board.grid[])
+return != null
+return.grid != null
+return.grid.getClass().getName() == ar.edu.unrc.game2048.model.Cell[][].class
+return.grid[] elements != null
+ar.edu.unrc.game2048.model.Game.WINNING_VALUE > return.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE != size(return.grid[])-1
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > return.size
+this.score.score <= size(return.grid[])-1
+this.tileSpawner.getClass().getName() != return.grid.getClass().getName()
+===========================================================================
+ar.edu.unrc.game2048.model.Game.getScore():::ENTER
+this.board.size one of { 4, 52 }
+this.tileSpawner.getClass().getName() == ar.edu.unrc.game2048.model.NoTileSpawner.class
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE <= this.board.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.board.size
+this.score.score < size(this.board.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Game.getScore():::EXIT
+this.board == orig(this.board)
+this.board.size == orig(this.board.size)
+this.board.size == orig(size(this.board.grid[]))
+this.board.grid == orig(this.board.grid)
+this.board.grid.getClass().getName() == orig(this.board.grid.getClass().getName())
+this.board.grid[] == orig(this.board.grid[])
+this.score == orig(this.score)
+this.score.score == return
+this.tileSpawner == orig(this.tileSpawner)
+this.tileSpawner.getClass().getName() == orig(this.tileSpawner.getClass().getName())
+return == orig(this.score.score)
+this.board.size one of { 4, 52 }
+this.tileSpawner.getClass().getName() == ar.edu.unrc.game2048.model.NoTileSpawner.class
+return == 0
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE <= this.board.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.board.size
+return < size(this.board.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Game.hasEmptyCells():::ENTER
+===========================================================================
+ar.edu.unrc.game2048.model.Game.hasEmptyCells():::EXIT84
+===========================================================================
+ar.edu.unrc.game2048.model.Game.hasEmptyCells():::EXIT84;condition="return == true"
+===========================================================================
+ar.edu.unrc.game2048.model.Game.hasEmptyCells():::EXIT
+this.board == orig(this.board)
+this.board.size == orig(this.board.size)
+this.board.size == orig(size(this.board.grid[]))
+this.board.grid == orig(this.board.grid)
+this.board.grid.getClass().getName() == orig(this.board.grid.getClass().getName())
+this.board.grid[] == orig(this.board.grid[])
+this.score == orig(this.score)
+this.score.score == orig(this.score.score)
+this.tileSpawner == orig(this.tileSpawner)
+this.tileSpawner.getClass().getName() == orig(this.tileSpawner.getClass().getName())
+return == true
+===========================================================================
+ar.edu.unrc.game2048.model.Game.hasEmptyCells():::EXIT;condition="return == true"
+===========================================================================
+ar.edu.unrc.game2048.model.Game.isFull():::ENTER
+this.board.size one of { 1, 4, 52 }
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.board.size
+===========================================================================
+ar.edu.unrc.game2048.model.Game.isFull():::EXIT
+this.board == orig(this.board)
+this.board.size == orig(this.board.size)
+this.board.size == orig(size(this.board.grid[]))
+this.board.grid == orig(this.board.grid)
+this.board.grid.getClass().getName() == orig(this.board.grid.getClass().getName())
+this.board.grid[] == orig(this.board.grid[])
+this.score == orig(this.score)
+this.score.score == orig(this.score.score)
+this.tileSpawner == orig(this.tileSpawner)
+this.tileSpawner.getClass().getName() == orig(this.tileSpawner.getClass().getName())
+this.board.size one of { 1, 4, 52 }
+return == false
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.board.size
+===========================================================================
+ar.edu.unrc.game2048.model.Game.isFull():::EXIT;condition="not(return == true)"
+===========================================================================
+ar.edu.unrc.game2048.model.Game.isLosing():::ENTER
+this.board.size one of { 4, 52 }
+this.tileSpawner.getClass().getName() == ar.edu.unrc.game2048.model.NoTileSpawner.class
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE <= this.board.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.board.size
+this.score.score < size(this.board.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Game.isLosing():::EXIT62
+===========================================================================
+ar.edu.unrc.game2048.model.Game.isLosing():::EXIT62;condition="not(return == true)"
+===========================================================================
+ar.edu.unrc.game2048.model.Game.isLosing():::EXIT
+this.board == orig(this.board)
+this.board.size == orig(this.board.size)
+this.board.size == orig(size(this.board.grid[]))
+this.board.grid == orig(this.board.grid)
+this.board.grid.getClass().getName() == orig(this.board.grid.getClass().getName())
+this.board.grid[] == orig(this.board.grid[])
+this.score == orig(this.score)
+this.score.score == orig(this.score.score)
+this.tileSpawner == orig(this.tileSpawner)
+this.tileSpawner.getClass().getName() == orig(this.tileSpawner.getClass().getName())
+this.board.size one of { 4, 52 }
+this.tileSpawner.getClass().getName() == ar.edu.unrc.game2048.model.NoTileSpawner.class
+return == false
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE <= this.board.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.board.size
+this.score.score < size(this.board.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Game.isLosing():::EXIT;condition="not(return == true)"
+===========================================================================
+ar.edu.unrc.game2048.model.Game.isWinning():::ENTER
+this.board.size one of { 4, 52 }
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE <= this.board.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.board.size
+this.score.score < size(this.board.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Game.isWinning():::EXIT57
+===========================================================================
+ar.edu.unrc.game2048.model.Game.isWinning():::EXIT57;condition="not(return == true)"
+===========================================================================
+ar.edu.unrc.game2048.model.Game.isWinning():::EXIT
+this.board == orig(this.board)
+this.board.size == orig(this.board.size)
+this.board.size == orig(size(this.board.grid[]))
+this.board.grid == orig(this.board.grid)
+this.board.grid.getClass().getName() == orig(this.board.grid.getClass().getName())
+this.board.grid[] == orig(this.board.grid[])
+this.score == orig(this.score)
+this.score.score == orig(this.score.score)
+this.tileSpawner == orig(this.tileSpawner)
+this.tileSpawner.getClass().getName() == orig(this.tileSpawner.getClass().getName())
+this.board.size one of { 4, 52 }
+return == false
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE <= this.board.size
+ar.edu.unrc.game2048.model.Board.MAX_SIZE > this.board.size
+this.score.score < size(this.board.grid[])-1
+===========================================================================
+ar.edu.unrc.game2048.model.Game.isWinning():::EXIT;condition="not(return == true)"
+===========================================================================
+ar.edu.unrc.game2048.model.Game.spawnTile():::ENTER
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE == this.board.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE == size(this.board.grid[])
+this.tileSpawner.getClass().getName() == ar.edu.unrc.game2048.model.RandomTileSpawner.class
+===========================================================================
+ar.edu.unrc.game2048.model.Game.spawnTile():::EXIT111
+===========================================================================
+ar.edu.unrc.game2048.model.Game.spawnTile():::EXIT
+this.board == orig(this.board)
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE == this.board.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE == size(this.board.grid[])
+this.board.grid == orig(this.board.grid)
+this.board.grid.getClass().getName() == orig(this.board.grid.getClass().getName())
+this.board.grid[] == orig(this.board.grid[])
+this.score == orig(this.score)
+this.score.score == orig(this.score.score)
+this.tileSpawner == orig(this.tileSpawner)
+this.tileSpawner.getClass().getName() == orig(this.tileSpawner.getClass().getName())
+this.tileSpawner.getClass().getName() == ar.edu.unrc.game2048.model.RandomTileSpawner.class
+===========================================================================
+ar.edu.unrc.game2048.model.NoTileSpawner:::OBJECT
+===========================================================================
+ar.edu.unrc.game2048.model.NoTileSpawner.NoTileSpawner():::EXIT
+===========================================================================
+ar.edu.unrc.game2048.model.Position:::OBJECT
+this.row >= 0
+this.col >= 0
+===========================================================================
+ar.edu.unrc.game2048.model.Position.Position(int, int):::ENTER
+row >= 0
+col >= 0
+===========================================================================
+ar.edu.unrc.game2048.model.Position.Position(int, int):::EXIT
+this.row == orig(row)
+this.col == orig(col)
+===========================================================================
+ar.edu.unrc.game2048.model.Position.equals(java.lang.Object):::ENTER
+this.row >= 1
+o != null
+o.getClass().getName() == ar.edu.unrc.game2048.model.Position.class
+===========================================================================
+ar.edu.unrc.game2048.model.Position.equals(java.lang.Object):::EXIT23
+===========================================================================
+ar.edu.unrc.game2048.model.Position.equals(java.lang.Object):::EXIT23;condition="not(return == true)"
+===========================================================================
+ar.edu.unrc.game2048.model.Position.equals(java.lang.Object):::EXIT
+this.row == orig(this.row)
+this.col == orig(this.col)
+this.row >= 1
+return == false
+===========================================================================
+ar.edu.unrc.game2048.model.Position.equals(java.lang.Object):::EXIT;condition="not(return == true)"
+===========================================================================
+ar.edu.unrc.game2048.model.Position.hashCode():::ENTER
+===========================================================================
+ar.edu.unrc.game2048.model.Position.hashCode():::EXIT
+this.row == orig(this.row)
+this.col == orig(this.col)
+this.row < return
+this.col < return
+31 * this.row + this.col - return + 961 == 0
+===========================================================================
+ar.edu.unrc.game2048.model.RandomTileSpawner:::OBJECT
+this.random != null
+===========================================================================
+ar.edu.unrc.game2048.model.RandomTileSpawner.RandomTileSpawner():::EXIT
+===========================================================================
+ar.edu.unrc.game2048.model.RandomTileSpawner.RandomTileSpawner(java.util.Random):::ENTER
+random != null
+===========================================================================
+ar.edu.unrc.game2048.model.RandomTileSpawner.RandomTileSpawner(java.util.Random):::EXIT
+this.random == orig(random)
+===========================================================================
+ar.edu.unrc.game2048.model.RandomTileSpawner.nextCell():::ENTER
+===========================================================================
+ar.edu.unrc.game2048.model.RandomTileSpawner.nextCell():::EXIT
+this.random == orig(this.random)
+return != null
+return.value one of { 2, 4 }
+ar.edu.unrc.game2048.model.Cell.EMPTY has only one value
+ar.edu.unrc.game2048.model.Cell.EMPTY != null
+ar.edu.unrc.game2048.model.Cell.EMPTY.value == 0
+return.value > ar.edu.unrc.game2048.model.Cell.EMPTY.value
+===========================================================================
+ar.edu.unrc.game2048.model.RandomTileSpawner.nextIndex(int):::ENTER
+bound one of { 15, 16 }
+===========================================================================
+ar.edu.unrc.game2048.model.RandomTileSpawner.nextIndex(int):::EXIT
+this.random == orig(this.random)
+return >= 0
+return < orig(bound)
+===========================================================================
+ar.edu.unrc.game2048.model.Score:::OBJECT
+this.score == 0
+===========================================================================
+ar.edu.unrc.game2048.model.Score.Score(int):::ENTER
+value == 0
+===========================================================================
+ar.edu.unrc.game2048.model.Score.Score(int):::EXIT
+this.score == orig(value)
+===========================================================================
+ar.edu.unrc.game2048.model.Score.getScore():::ENTER
+===========================================================================
+ar.edu.unrc.game2048.model.Score.getScore():::EXIT
+this.score == return
+return == orig(this.score)
+return == 0
+Exiting Daikon.

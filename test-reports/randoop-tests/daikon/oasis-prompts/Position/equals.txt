@@ -1,0 +1,67 @@
+# Java Oracle Assessment — Input
+
+## 1. Target method
+
+**Method:** ar.edu.unrc.game2048.model.Position.equals
+
+## 2. Java source code
+
+This includes the target method, its callees, and the class constructors (showing what valid instances guarantee).
+
+```java
+// ar.edu.unrc.game2048.model.Position.equals(Object)
+public boolean equals(Object o) {
+    if (this == o)
+        return true;
+    if (o == null || getClass() != o.getClass())
+        return false;
+    Position position = (Position) o;
+    return row == position.row && col == position.col;
+}
+
+// ar.edu.unrc.game2048.model.Position.Position(int, int)
+public Position(int row, int col) {
+    this.row = row;
+    this.col = col;
+}
+```
+
+## 3. Daikon invariants
+
+The following invariants were inferred by Daikon from observed program executions.
+
+### OBJECT invariants
+
+These invariants describe class-level properties of valid instances (use them as context for interpreting PRE and POST).
+
+```text
+this.row >= 0
+this.col >= 0
+```
+
+### PRE invariants
+
+These invariants describe properties that hold at method entry, before the method executes.
+
+```text
+this.row >= 1
+o != null
+o.getClass().getName() == ar.edu.unrc.game2048.model.Position.class
+```
+
+### POST invariants
+
+These invariants describe properties that hold at method exit, after the method executes.
+
+```text
+this.row == orig(this.row)
+this.col == orig(this.col)
+this.row >= 1
+return == false
+```
+
+## 4. Assessment task
+
+Evaluate the supplied Daikon invariants against the Java source code according to the rules in the system prompt.
+
+Return only the required JSON object.

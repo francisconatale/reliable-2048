@@ -1,0 +1,57 @@
+# Java Oracle Assessment — Input
+
+## 1. Target method
+
+**Method:** absolute.Absolute.abs
+
+## 2. Java source code
+
+This includes the target method, its callees, and the class constructors (showing what valid instances guarantee).
+
+```java
+// absolute.Absolute.abs(int)
+public static int abs(int x) {
+    if (x < 0) {
+        return -x;
+    }
+    return x;
+}
+```
+
+## 3. Daikon invariants
+
+The following invariants were inferred by Daikon from observed program executions.
+
+### OBJECT invariants
+
+These invariants describe class-level properties of valid instances (use them as context for interpreting PRE and POST).
+
+```text
+this has only one value
+```
+
+### PRE invariants
+
+These invariants describe properties that hold at method entry, before the method executes.
+
+```text
+x >= -1
+```
+
+### POST invariants
+
+These invariants describe properties that hold at method exit, after the method executes.
+
+```text
+(orig(x) == -1)  ==>  (return == 1)
+(orig(x) >= 0)  <==>  (return == orig(x))
+return >= 0
+return >= orig(x)
+Exiting Daikon.
+```
+
+## 4. Assessment task
+
+Evaluate the supplied Daikon invariants against the Java source code according to the rules in the system prompt.
+
+Return only the required JSON object.

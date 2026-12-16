@@ -1,0 +1,85 @@
+# Java Oracle Assessment — Input
+
+## 1. Target method
+
+**Method:** ar.edu.unrc.game2048.model.Cell.canMergeWith
+
+## 2. Java source code
+
+This includes the target method, its callees, and the class constructors (showing what valid instances guarantee).
+
+```java
+// ar.edu.unrc.game2048.model.Cell.canMergeWith(Cell)
+public boolean canMergeWith(Cell other) {
+    if (other == null) {
+        throw new IllegalArgumentException("other no puede ser null");
+    }
+    if (this.isEmpty() || other.isEmpty()) {
+        return false;
+    }
+    return this.value == other.value;
+}
+
+// ar.edu.unrc.game2048.model.Cell.isEmpty()
+public boolean isEmpty() {
+    return value == 0;
+}
+
+// ar.edu.unrc.game2048.model.Cell.Cell()
+private Cell() {
+    this.value = 0;
+}
+
+// ar.edu.unrc.game2048.model.Cell.Cell(int)
+public Cell(int value) {
+    if (value < 2 || Integer.bitCount(value) != 1) {
+        throw new IllegalArgumentException("Cell value must be a power of 2 greater than 1: " + value);
+    }
+    this.value = value;
+}
+```
+
+## 3. Daikon invariants
+
+The following invariants were inferred by Daikon from observed program executions.
+
+### OBJECT invariants
+
+These invariants describe class-level properties of valid instances (use them as context for interpreting PRE and POST).
+
+```text
+this.value >= 0
+this.value >= ar.edu.unrc.game2048.model.Cell.EMPTY.value
+```
+
+### PRE invariants
+
+These invariants describe properties that hold at method entry, before the method executes.
+
+```text
+this.value one of { 0, 4, 32 }
+other != null
+other.value one of { 0, 4, 32 }
+ar.edu.unrc.game2048.model.Cell.EMPTY.value <= other.value
+```
+
+### POST invariants
+
+These invariants describe properties that hold at method exit, after the method executes.
+
+```text
+this.value == orig(this.value)
+ar.edu.unrc.game2048.model.Cell.EMPTY == orig(ar.edu.unrc.game2048.model.Cell.EMPTY)
+ar.edu.unrc.game2048.model.Cell.EMPTY.value == orig(ar.edu.unrc.game2048.model.Cell.EMPTY.value)
+other.value == orig(other.value)
+this.value one of { 0, 4, 32 }
+other.value one of { 0, 4, 32 }
+return == false
+ar.edu.unrc.game2048.model.Cell.EMPTY.value <= other.value
+```
+
+## 4. Assessment task
+
+Evaluate the supplied Daikon invariants against the Java source code according to the rules in the system prompt.
+
+Return only the required JSON object.

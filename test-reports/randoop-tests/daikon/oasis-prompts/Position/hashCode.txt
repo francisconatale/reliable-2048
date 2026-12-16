@@ -1,0 +1,61 @@
+# Java Oracle Assessment — Input
+
+## 1. Target method
+
+**Method:** ar.edu.unrc.game2048.model.Position.hashCode
+
+## 2. Java source code
+
+This includes the target method, its callees, and the class constructors (showing what valid instances guarantee).
+
+```java
+// ar.edu.unrc.game2048.model.Position.hashCode()
+public int hashCode() {
+    return Objects.hash(row, col);
+}
+
+// ar.edu.unrc.game2048.model.Position.Position(int, int)
+public Position(int row, int col) {
+    this.row = row;
+    this.col = col;
+}
+```
+
+## 3. Daikon invariants
+
+The following invariants were inferred by Daikon from observed program executions.
+
+### OBJECT invariants
+
+These invariants describe class-level properties of valid instances (use them as context for interpreting PRE and POST).
+
+```text
+this.row >= 0
+this.col >= 0
+```
+
+### PRE invariants
+
+These invariants describe properties that hold at method entry, before the method executes.
+
+```text
+(none)
+```
+
+### POST invariants
+
+These invariants describe properties that hold at method exit, after the method executes.
+
+```text
+this.row == orig(this.row)
+this.col == orig(this.col)
+this.row < return
+this.col < return
+31 * this.row + this.col - return + 961 == 0
+```
+
+## 4. Assessment task
+
+Evaluate the supplied Daikon invariants against the Java source code according to the rules in the system prompt.
+
+Return only the required JSON object.

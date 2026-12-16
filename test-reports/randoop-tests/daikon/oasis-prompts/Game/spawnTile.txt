@@ -1,0 +1,143 @@
+# Java Oracle Assessment — Input
+
+## 1. Target method
+
+**Method:** ar.edu.unrc.game2048.model.Game.spawnTile
+
+## 2. Java source code
+
+This includes the target method, its callees, and the class constructors (showing what valid instances guarantee).
+
+```java
+// ar.edu.unrc.game2048.model.Game.spawnTile()
+private void spawnTile() {
+    Set<Position> empty = board.getEmptyPositions();
+    if (empty.isEmpty()) {
+        return;
+    }
+    int index = tileSpawner.nextIndex(empty.size());
+    Cell cell = tileSpawner.nextCell();
+    if (cell == null || cell.isEmpty()) {
+        return;
+    }
+    Position pos = empty.stream().skip(index).findFirst().get();
+    board.setCell(pos.row, pos.col, cell);
+}
+
+// ar.edu.unrc.game2048.model.Board.getEmptyPositions()
+public Set<Position> getEmptyPositions() {
+    Set<Position> empty = new HashSet<>();
+    for (int r = 0; r < size; r++) {
+        for (int c = 0; c < size; c++) {
+            if (grid[r][c].isEmpty()) {
+                empty.add(new Position(r, c));
+            }
+        }
+    }
+    return empty;
+}
+
+// ar.edu.unrc.game2048.model.TileSpawner.nextIndex(int)
+default int nextIndex(int bound) {
+    return 0;
+}
+
+// ar.edu.unrc.game2048.model.TileSpawner.nextCell()
+Cell nextCell();
+
+// ar.edu.unrc.game2048.model.Cell.isEmpty()
+public boolean isEmpty() {
+    return value == 0;
+}
+
+// ar.edu.unrc.game2048.model.Board.setCell(int, int, Cell)
+public void setCell(int row, int col, Cell cell) {
+    if (cell == null) {
+        throw new IllegalArgumentException("Cell cannot be null");
+    }
+    checkBounds(row, col);
+    grid[row][col] = cell;
+}
+
+// ar.edu.unrc.game2048.model.Game.Game()
+public Game() {
+    this(new Board(), new Score(0), new RandomTileSpawner());
+    spawnTile();
+    spawnTile();
+}
+
+// ar.edu.unrc.game2048.model.Game.Game(Board)
+public Game(Board board) {
+    this(board, new Score(0), new NoTileSpawner());
+}
+
+// ar.edu.unrc.game2048.model.Game.Game(Board, TileSpawner)
+public Game(Board board, TileSpawner tileSpawner) {
+    this(board, new Score(0), tileSpawner);
+}
+
+// ar.edu.unrc.game2048.model.Game.Game(Board, Score, TileSpawner)
+public Game(Board board, Score score, TileSpawner tileSpawner) {
+    this.board = Objects.requireNonNull(board, "board must not be null");
+    this.score = Objects.requireNonNull(score, "score must not be null");
+    this.tileSpawner = Objects.requireNonNull(tileSpawner, "tileSpawner must not be null");
+}
+```
+
+## 3. Daikon invariants
+
+The following invariants were inferred by Daikon from observed program executions.
+
+### OBJECT invariants
+
+These invariants describe class-level properties of valid instances (use them as context for interpreting PRE and POST).
+
+```text
+this.board.size == size(this.board.grid[])
+this.board != null
+this.board.grid != null
+this.board.grid.getClass().getName() == ar.edu.unrc.game2048.model.Cell[][].class
+this.board.grid[] elements != null
+this.score != null
+this.score.score == 0
+this.tileSpawner != null
+ar.edu.unrc.game2048.model.Game.WINNING_VALUE > this.board.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE != size(this.board.grid[])-1
+ar.edu.unrc.game2048.model.Board.MAX_SIZE >= this.board.size
+this.board.grid.getClass().getName() != this.tileSpawner.getClass().getName()
+this.score.score <= size(this.board.grid[])-1
+```
+
+### PRE invariants
+
+These invariants describe properties that hold at method entry, before the method executes.
+
+```text
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE == this.board.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE == size(this.board.grid[])
+this.tileSpawner.getClass().getName() == ar.edu.unrc.game2048.model.RandomTileSpawner.class
+```
+
+### POST invariants
+
+These invariants describe properties that hold at method exit, after the method executes.
+
+```text
+this.board == orig(this.board)
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE == this.board.size
+ar.edu.unrc.game2048.model.Board.DEFAULT_SIZE == size(this.board.grid[])
+this.board.grid == orig(this.board.grid)
+this.board.grid.getClass().getName() == orig(this.board.grid.getClass().getName())
+this.board.grid[] == orig(this.board.grid[])
+this.score == orig(this.score)
+this.score.score == orig(this.score.score)
+this.tileSpawner == orig(this.tileSpawner)
+this.tileSpawner.getClass().getName() == orig(this.tileSpawner.getClass().getName())
+this.tileSpawner.getClass().getName() == ar.edu.unrc.game2048.model.RandomTileSpawner.class
+```
+
+## 4. Assessment task
+
+Evaluate the supplied Daikon invariants against the Java source code according to the rules in the system prompt.
+
+Return only the required JSON object.

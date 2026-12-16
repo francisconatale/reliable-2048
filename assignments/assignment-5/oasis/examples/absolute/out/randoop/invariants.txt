@@ -1,0 +1,25 @@
+Daikon version 5.9.2, released December 1, 2026; https://plse.cs.washington.edu/daikon.
+Reading declaration files Processing trace data; reading 1 dtrace file:
+
+===========================================================================
+absolute.Absolute:::OBJECT
+this has only one value
+===========================================================================
+absolute.Absolute.Absolute():::EXIT
+===========================================================================
+absolute.Absolute.abs(int):::ENTER
+x >= -1
+===========================================================================
+absolute.Absolute.abs(int):::EXIT7
+return == 1
+orig(x) == -1
+===========================================================================
+absolute.Absolute.abs(int):::EXIT9
+return == orig(x)
+===========================================================================
+absolute.Absolute.abs(int):::EXIT
+(orig(x) == -1)  ==>  (return == 1)
+(orig(x) >= 0)  <==>  (return == orig(x))
+return >= 0
+return >= orig(x)
+Exiting Daikon.

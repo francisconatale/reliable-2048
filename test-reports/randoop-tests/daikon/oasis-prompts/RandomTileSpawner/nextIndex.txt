@@ -1,0 +1,65 @@
+# Java Oracle Assessment — Input
+
+## 1. Target method
+
+**Method:** ar.edu.unrc.game2048.model.RandomTileSpawner.nextIndex
+
+## 2. Java source code
+
+This includes the target method, its callees, and the class constructors (showing what valid instances guarantee).
+
+```java
+// ar.edu.unrc.game2048.model.RandomTileSpawner.nextIndex(int)
+public int nextIndex(int bound) {
+    return (int) (random.nextDouble() * bound);
+}
+
+// ar.edu.unrc.game2048.model.RandomTileSpawner.RandomTileSpawner()
+public RandomTileSpawner() {
+    this(new Random());
+}
+
+// ar.edu.unrc.game2048.model.RandomTileSpawner.RandomTileSpawner(Random)
+public RandomTileSpawner(Random random) {
+    if (random == null) {
+        throw new IllegalArgumentException("The param 'random' must not be null");
+    }
+    this.random = random;
+}
+```
+
+## 3. Daikon invariants
+
+The following invariants were inferred by Daikon from observed program executions.
+
+### OBJECT invariants
+
+These invariants describe class-level properties of valid instances (use them as context for interpreting PRE and POST).
+
+```text
+this.random != null
+```
+
+### PRE invariants
+
+These invariants describe properties that hold at method entry, before the method executes.
+
+```text
+bound one of { 15, 16 }
+```
+
+### POST invariants
+
+These invariants describe properties that hold at method exit, after the method executes.
+
+```text
+this.random == orig(this.random)
+return >= 0
+return < orig(bound)
+```
+
+## 4. Assessment task
+
+Evaluate the supplied Daikon invariants against the Java source code according to the rules in the system prompt.
+
+Return only the required JSON object.
