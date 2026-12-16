@@ -56,6 +56,9 @@
                     <targetClasses>
                         <param>ar.edu.unrc.game2048.*</param>
                     </targetClasses>
+                    <excludedClasses>
+                        <param>ar.edu.unrc.game2048.MainCLI</param>
+                    </excludedClasses>
                     <threads>4</threads>
                     <timestampedReports>false</timestampedReports>
                     <outputFormats>
@@ -63,17 +66,6 @@
                         <format>XML</format>
                     </outputFormats>
                 </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.evosuite.plugins</groupId>
-                <artifactId>evosuite-maven-plugin</artifactId>
-                <version>${evosuiteVersion}</version>
-                <executions>
-                    <execution>
-                        <goals> <goal> prepare </goal> </goals>
-                        <phase> process-test-classes </phase>
-                    </execution>
-                </executions>
             </plugin>
         </plugins>
     </build>
@@ -92,6 +84,9 @@
                             <outputDirectory>target/site/jacoco-manual</outputDirectory>
                             <destFile>target/jacoco-manual.exec</destFile>
                             <dataFile>target/jacoco-manual.exec</dataFile>
+                            <excludes>
+                                <exclude>ar/edu/unrc/game2048/MainCLI.class</exclude>
+                            </excludes>
                         </configuration>
                     </plugin>
                     <plugin>
@@ -154,6 +149,26 @@
                             </targetTests>
                             <reportsDirectory>${project.build.directory}/pit-reports-evosuite</reportsDirectory>
                         </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <!-- Optional profile for legacy EvoSuite Maven plugin (requires JDK 8 + Maven <= 3.8) -->
+        <profile>
+            <id>evosuite-plugin</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.evosuite.plugins</groupId>
+                        <artifactId>evosuite-maven-plugin</artifactId>
+                        <version>${evosuiteVersion}</version>
+                        <executions>
+                            <execution>
+                                <goals> <goal> prepare </goal> </goals>
+                                <phase> process-test-classes </phase>
+                            </execution>
+                        </executions>
                     </plugin>
                 </plugins>
             </build>

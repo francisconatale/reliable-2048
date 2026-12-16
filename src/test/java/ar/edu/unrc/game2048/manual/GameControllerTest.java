@@ -51,4 +51,34 @@ public class GameControllerTest {
 
         assertEquals(0, game.getScore());
     }
+
+    @Test
+    public void testPlayHandlesDownLeftRightCommands() {
+        Board board = new Board(4);
+        board.setCell(0, 0, new Cell(2));
+        board.setCell(0, 1, new Cell(2));
+        Game game = new Game(board);
+        GameView view = Mockito.mock(GameView.class);
+        Mockito.when(view.readCommand()).thenReturn("d", "s", "a", "q");
+
+        new GameController(game, view).play();
+
+        assertEquals(4, board.getCell(3, 0).getValue());
+        assertEquals(4, game.getScore());
+    }
+
+    @Test
+    public void testPlayAllowsContinuingAfterReaching2048() {
+        Board board = new Board(4);
+        board.setCell(0, 0, new Cell(2048));
+        board.setCell(0, 1, new Cell(2));
+        Game game = new Game(board);
+        GameView view = Mockito.mock(GameView.class);
+        Mockito.when(view.readCommand()).thenReturn("d", "q");
+
+        new GameController(game, view).play();
+
+        assertEquals(2048, board.getCell(0, 2).getValue());
+        assertEquals(2, board.getCell(0, 3).getValue());
+    }
 }

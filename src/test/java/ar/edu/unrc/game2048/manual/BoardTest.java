@@ -87,7 +87,9 @@ public class BoardTest {
         "-1, 2",
         "4, 2",
         "2, -1",
-        "2, 4"
+        "2, 4",
+        "4, 0",
+        "0, 4"
     })
     public void setCellOutOfBoundsTest(int row, int col) {
         Board board = new Board(4);
@@ -397,5 +399,29 @@ public class BoardTest {
     public void nullRandomThrowsTest() {
         assertThrows(IllegalArgumentException.class, () -> new RandomTileSpawner(null));
         assertThrows(NullPointerException.class, () -> new Game(new Board(4), (TileSpawner) null));
+        assertThrows(NullPointerException.class, () -> new Game(new Board(4), null, TileSpawner.NONE));
+    }
+
+    @Test
+    public void boardBoundarySizesAndNullCopyTest() {
+        assertEquals(1, new Board(1).getSize());
+        assertEquals(Board.MAX_SIZE, new Board(Board.MAX_SIZE).getSize());
+        assertThrows(IllegalArgumentException.class, () -> new Board((Board) null));
+
+        Board board = new Board(4);
+        assertTrue(board.equals(board));
+        assertEquals(board.hashCode(), new Board(board).hashCode());
+        assertFalse(board.equals(null));
+        assertFalse(board.equals("not a board"));
+        assertFalse(board.equals(new Board(2)));
+    }
+
+    @Test
+    public void defaultGameStartsWithTwoTilesTest() {
+        Game game = new Game();
+        assertEquals(14, game.getBoard().getEmptyPositions().size());
+        assertEquals(0, game.getScore());
+        assertFalse(game.isLosing());
+        assertFalse(game.isWinning());
     }
 }

@@ -19,14 +19,6 @@ public class ConsoleGameView implements GameView {
         this(System.out, new ScannerInputReader(new Scanner(System.in)));
     }
 
-    public ConsoleGameView(InputReader inputReader) {
-        this(System.out, inputReader);
-    }
-
-    public ConsoleGameView(PrintStream out) {
-        this(out, new ScannerInputReader(new Scanner(System.in)));
-    }
-
     public ConsoleGameView(PrintStream out, InputReader inputReader) {
         this.out = Objects.requireNonNull(out, "out must not be null");
         this.inputReader = Objects.requireNonNull(inputReader, "inputReader must not be null");
