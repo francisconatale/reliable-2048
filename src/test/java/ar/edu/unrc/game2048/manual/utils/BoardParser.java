@@ -2,7 +2,7 @@ package ar.edu.unrc.game2048.manual.utils;
 import ar.edu.unrc.game2048.Board;
 import ar.edu.unrc.game2048.Cell;
 public class BoardParser {
-    public static Board parse(String boardString, boolean deterministic) {
+    public static Board parse(String boardString) {
         if (boardString == null || boardString.trim().isEmpty()) {
             throw new IllegalArgumentException("Board string cannot be null or empty");
         }
@@ -21,9 +21,5 @@ public class BoardParser {
             }
         }
         return board;
-    }
-
-    public static Board parse(String boardString) {
-        return parse(boardString,true);
     }
 }
