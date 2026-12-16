@@ -3,8 +3,8 @@ package ar.edu.unrc.game2048.manual;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import ar.edu.unrc.game2048.Board;
-import ar.edu.unrc.game2048.Cell;
+import ar.edu.unrc.game2048.model.Board;
+import ar.edu.unrc.game2048.model.Cell;
 import ar.utils.BoardParser;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -16,24 +16,42 @@ import org.junit.jupiter.params.provider.ValueSource;
 public class BoardParserTest {
 
     @Test
-    void parsesValidBoardWithZerosAndWhitespace() {
+    void parsesBoardSize() {
         String[] input = new String[] {" 2 ", "0", " 4", "8 "};
+        int expectedSize = 2;
 
         Board board = BoardParser.parse(input);
 
-        assertEquals(2, board.getSize());
-        assertEquals(new Cell(2), board.getCell(0, 0));
-        assertEquals(Cell.EMPTY, board.getCell(0, 1));
-        assertEquals(new Cell(4), board.getCell(1, 0));
-        assertEquals(new Cell(8), board.getCell(1, 1));
+        int actualSize = board.getSize();
+        assertEquals(expectedSize, actualSize);
+    }
+
+    @Test
+    void parsesBoardCellValues() {
+        String[] input = new String[] {" 2 ", "0", " 4", "8 "};
+        Cell expectedTopLeft = new Cell(2);
+        Cell expectedTopRight = Cell.EMPTY;
+        Cell expectedBottomLeft = new Cell(4);
+        Cell expectedBottomRight = new Cell(8);
+
+        Board board = BoardParser.parse(input);
+
+        assertEquals(expectedTopLeft, board.getCell(0, 0));
+        assertEquals(expectedTopRight, board.getCell(0, 1));
+        assertEquals(expectedBottomLeft, board.getCell(1, 0));
+        assertEquals(expectedBottomRight, board.getCell(1, 1));
     }
 
     @Test
     void parsesSingleCellBoard() {
-        Board board = BoardParser.parse(new String[] {"16"});
+        String[] input = new String[] {"16"};
+        int expectedSize = 1;
+        Cell expectedCell = new Cell(16);
 
-        assertEquals(1, board.getSize());
-        assertEquals(new Cell(16), board.getCell(0, 0));
+        Board board = BoardParser.parse(input);
+
+        assertEquals(expectedSize, board.getSize());
+        assertEquals(expectedCell, board.getCell(0, 0));
     }
 
     @ParameterizedTest(name = "empty or null input: {0}")

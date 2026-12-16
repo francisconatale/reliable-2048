@@ -1,6 +1,6 @@
 package ar.edu.unrc.game2048.view;
 
-import ar.edu.unrc.game2048.Game;
+import ar.edu.unrc.game2048.model.Game;
 
 /**
  * View contract for rendering 2048 game state and handling user I/O.

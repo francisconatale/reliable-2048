@@ -1,7 +1,7 @@
 package ar.edu.unrc.game2048.controller;
 
-import ar.edu.unrc.game2048.Direction;
-import ar.edu.unrc.game2048.Game;
+import ar.edu.unrc.game2048.model.Direction;
+import ar.edu.unrc.game2048.model.Game;
 import ar.edu.unrc.game2048.view.GameView;
 import java.util.Objects;
 

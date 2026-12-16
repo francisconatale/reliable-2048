@@ -1,6 +1,6 @@
 package ar.edu.unrc.game2048.move;
 
-import ar.edu.unrc.game2048.Direction;
+import ar.edu.unrc.game2048.model.Direction;
 import java.util.EnumMap;
 import java.util.Map;
 

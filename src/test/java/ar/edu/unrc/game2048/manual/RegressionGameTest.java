@@ -4,39 +4,50 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import ar.edu.unrc.game2048.Board;
-import ar.edu.unrc.game2048.Direction;
-import ar.edu.unrc.game2048.Game;
-import ar.edu.unrc.game2048.RandomTileSpawner;
+import ar.edu.unrc.game2048.model.Board;
+import ar.edu.unrc.game2048.model.Direction;
+import ar.edu.unrc.game2048.model.Game;
+import ar.edu.unrc.game2048.model.RandomTileSpawner;
 import ar.edu.unrc.game2048.manual.utils.BoardParser;
 import org.junit.jupiter.api.Test;
 
 public class RegressionGameTest {
 
+    private static final String BOARD_WITH_MERGEABLE_COLUMN =
+        "16 8 0 0\n"
+            + "4 2 0 0\n"
+            + "8 2 0 0\n"
+            + "0 2 0 0";
+
     @Test
-    void moveDownMergesColumnAndUpdatesScore() {
-        String initialBoardText =
-            "16 8 0 0\n"
-                + "4 2 0 0\n"
-                + "8 2 0 0\n"
-                + "0 2 0 0";
+    void moveDownMergesColumn() {
+        Board board = BoardParser.parse(BOARD_WITH_MERGEABLE_COLUMN);
         String expectedBoardText =
             "0 0 0 0\n"
                 + "16 8 0 0\n"
                 + "4 2 0 0\n"
                 + "8 4 0 0";
-        Board board = BoardParser.parse(initialBoardText);
         Board expectedBoard = BoardParser.parse(expectedBoardText);
         Game game = new Game(board);
 
         game.move(Direction.DOWN);
 
         assertEquals(expectedBoard, board);
-        assertEquals(4, game.getScore());
     }
 
     @Test
-    void boardWithOnePossibleMergeIsNotLosing() {
+    void moveDownUpdatesScore() {
+        Board board = BoardParser.parse(BOARD_WITH_MERGEABLE_COLUMN);
+        int expectedScore = 4;
+        Game game = new Game(board);
+
+        game.move(Direction.DOWN);
+
+        assertEquals(expectedScore, game.getScore());
+    }
+
+    @Test
+    void fullBoardWithSinglePossibleMergeIsNotLosing() {
         Board board =
             BoardParser.parse(
                 "2 8 4 2\n"
@@ -48,7 +59,7 @@ public class RegressionGameTest {
     }
 
     @Test
-    void boardWithMergeOnlyOnLastRowIsNotLosing() {
+    void fullBoardWithMergeInLastRowIsNotLosing() {
         Board board =
             BoardParser.parse(
                 "2 8 4 2\n"
@@ -60,7 +71,7 @@ public class RegressionGameTest {
     }
 
     @Test
-    void boardWithMergeOnlyOnLastColumnIsNotLosing() {
+    void fullBoardWithMergeInLastColumnIsNotLosing() {
         Board board =
             BoardParser.parse(
                 "2 8 2 2\n"
@@ -72,7 +83,7 @@ public class RegressionGameTest {
     }
 
     @Test
-    void moveOnAlmostFullBoardDoesNotAddExtraTile() {
+    void moveOnFullBoardLeavesBoardFull() {
         Board board =
             BoardParser.parse(
                 "2 2\n"

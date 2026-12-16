@@ -1,6 +1,6 @@
 package ar.edu.unrc.game2048.manual.utils;
-import ar.edu.unrc.game2048.Board;
-import ar.edu.unrc.game2048.Cell;
+import ar.edu.unrc.game2048.model.Board;
+import ar.edu.unrc.game2048.model.Cell;
 public class BoardParser {
     public static Board parse(String boardString) {
         if (boardString == null || boardString.trim().isEmpty()) {

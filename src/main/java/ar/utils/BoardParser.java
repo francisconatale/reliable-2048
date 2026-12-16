@@ -2,8 +2,8 @@ package ar.utils;
 
 import java.util.Arrays;
 
-import ar.edu.unrc.game2048.Board;
-import ar.edu.unrc.game2048.Cell;
+import ar.edu.unrc.game2048.model.Board;
+import ar.edu.unrc.game2048.model.Cell;
 
 public class BoardParser {
     public static Board parse(String[] boardToParse) {

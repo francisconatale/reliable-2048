@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import ar.edu.unrc.game2048.Cell;
+import ar.edu.unrc.game2048.model.Cell;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -14,26 +14,25 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 public class CellTest {
 
-    @ParameterizedTest(name = "merge {0} + {1} = {2}")
+    @ParameterizedTest(name = "merge {0} + {0} = {1}")
     @CsvSource({
-        "2, 2, 4",
-        "4, 4, 8",
-        "8, 8, 16",
-        "16, 16, 32",
-        "32, 32, 64",
-        "64, 64, 128",
-        "128, 128, 256",
-        "256, 256, 512",
-        "512, 512, 1024",
-        "1024, 1024, 2048"
+        "2, 4",
+        "4, 8",
+        "8, 16",
+        "16, 32",
+        "32, 64",
+        "64, 128",
+        "128, 256",
+        "256, 512",
+        "512, 1024",
+        "1024, 2048"
     })
-    void mergesEqualCellsIntoSum(int firstValue, int secondValue, int expectedValue) {
-        Cell firstCell = new Cell(firstValue);
-        Cell secondCell = new Cell(secondValue);
+    void mergesEqualCellsIntoSum(int value, int expectedValue) {
+        Cell cell = new Cell(value);
+        Cell sameValueCell = new Cell(value);
 
-        Cell mergedCell = firstCell.mergeWith(secondCell);
+        Cell mergedCell = cell.mergeWith(sameValueCell);
 
-        assertEquals(expectedValue, mergedCell.getValue());
         assertEquals(new Cell(expectedValue), mergedCell);
     }
 
@@ -79,30 +78,68 @@ public class CellTest {
     }
 
     @Test
-    void emptyCellIsSingletonState() {
+    void emptyCellIsEmpty() {
         assertTrue(Cell.EMPTY.isEmpty());
+    }
+
+    @Test
+    void emptyCellValueIsZero() {
         assertEquals(0, Cell.EMPTY.getValue());
+    }
+
+    @Test
+    void emptyCellSatisfiesRepresentationInvariant() {
         assertTrue(Cell.EMPTY.repOK());
     }
 
     @Test
-    void emptyCellsCannotMerge() {
-        Cell emptyCell = Cell.EMPTY;
-        Cell anotherEmptyCell = Cell.EMPTY;
-
-        assertFalse(emptyCell.canMergeWith(anotherEmptyCell));
+    void emptyCellCannotMergeWithEmptyCell() {
+        assertFalse(Cell.EMPTY.canMergeWith(Cell.EMPTY));
     }
 
     @Test
-    void equalsFollowsValueEqualityContract() {
+    void tileCannotMergeWithEmptyCell() {
+        Cell tile = new Cell(2);
+
+        assertFalse(tile.canMergeWith(Cell.EMPTY));
+    }
+
+    @Test
+    void cellsWithSameValueAreEqual() {
         Cell cell = new Cell(2);
         Cell sameValueCell = new Cell(2);
+
+        assertEquals(sameValueCell, cell);
+    }
+
+    @Test
+    void cellsWithSameValueHaveSameHashCode() {
+        Cell cell = new Cell(2);
+        Cell sameValueCell = new Cell(2);
+
+        assertEquals(cell.hashCode(), sameValueCell.hashCode());
+    }
+
+    @Test
+    void cellsWithDifferentValuesAreNotEqual() {
+        Cell cell = new Cell(2);
         Cell differentValueCell = new Cell(4);
 
-        assertEquals(cell, cell);
-        assertEquals(sameValueCell, cell);
         assertNotEquals(differentValueCell, cell);
+    }
+
+    @Test
+    void cellIsNotEqualToNull() {
+        Cell cell = new Cell(2);
+
         assertFalse(cell.equals(null));
-        assertFalse(cell.equals("2"));
+    }
+
+    @Test
+    void cellIsNotEqualToDifferentType() {
+        Cell cell = new Cell(2);
+        String otherTypeValue = "2";
+
+        assertFalse(cell.equals(otherTypeValue));
     }
 }

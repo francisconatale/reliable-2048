@@ -1,6 +1,8 @@
 package ar.edu.unrc.game2048;
 
 import ar.edu.unrc.game2048.controller.GameController;
+import ar.edu.unrc.game2048.model.Board;
+import ar.edu.unrc.game2048.model.Game;
 import ar.edu.unrc.game2048.view.ConsoleGameView;
 import ar.edu.unrc.game2048.view.GameView;
 import ar.utils.BoardParser;

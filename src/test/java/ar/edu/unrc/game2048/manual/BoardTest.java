@@ -5,15 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import ar.edu.unrc.game2048.Board;
-import ar.edu.unrc.game2048.Cell;
-import ar.edu.unrc.game2048.Direction;
+import ar.edu.unrc.game2048.model.Board;
+import ar.edu.unrc.game2048.model.Cell;
+import ar.edu.unrc.game2048.model.Direction;
+import ar.edu.unrc.game2048.manual.utils.BoardParser;
 import ar.edu.unrc.game2048.manual.utils.Seeder;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -103,14 +104,6 @@ public class BoardTest {
         assertThrows(IllegalArgumentException.class, () -> board.setCell(row, column, null));
     }
 
-    @ParameterizedTest(name = "direction: {0}")
-    @EnumSource(Direction.class)
-    void moveOnEmptyBoardDoesNotChangeBoard(Direction direction) {
-        Board board = new Board(4);
-
-        assertFalse(board.move(direction).isMoved());
-    }
-
     @ParameterizedTest(name = "valid boundary size: {0}")
     @ValueSource(ints = {1, Board.MAX_SIZE})
     void acceptsBoundaryBoardSizes(int size) {
@@ -125,11 +118,19 @@ public class BoardTest {
     }
 
     @Test
-    void equalsIsReflexiveAndCopyHasSameHashCode() {
+    void equalsIsReflexive() {
         Board board = new Board(4);
-        Board copiedBoard = new Board(board);
 
         assertTrue(board.equals(board));
+    }
+
+    @Test
+    void copyHasSameHashCodeAsOriginal() {
+        Board board = new Board(4);
+        seeder.fillWithRandomTiles(board, 5);
+
+        Board copiedBoard = new Board(board);
+
         assertEquals(board.hashCode(), copiedBoard.hashCode());
     }
 
@@ -143,5 +144,79 @@ public class BoardTest {
 
     private static Stream<Object> nonEqualBoardCandidates() {
         return Stream.of(null, "not a board", new Board(2));
+    }
+
+    private static final String FULL_COLUMN =
+        "2 0 0 0\n"
+            + "4 0 0 0\n"
+            + "8 0 0 0\n"
+            + "16 0 0 0";
+    private static final String FULL_ROW =
+        "2 4 8 16\n"
+            + "0 0 0 0\n"
+            + "0 0 0 0\n"
+            + "0 0 0 0";
+    private static final String BOTTOM_COLUMN_PAIR =
+        "0 0 0 0\n"
+            + "0 0 0 0\n"
+            + "2 0 0 0\n"
+            + "4 0 0 0";
+    private static final String COMPACTED_TOP_COLUMN =
+        "2 0 0 0\n"
+            + "4 0 0 0\n"
+            + "0 0 0 0\n"
+            + "0 0 0 0";
+    private static final String RIGHT_ROW_PAIR =
+        "0 0 2 4\n"
+            + "0 0 0 0\n"
+            + "0 0 0 0\n"
+            + "0 0 0 0";
+    private static final String COMPACTED_LEFT_ROW =
+        "2 4 0 0\n"
+            + "0 0 0 0\n"
+            + "0 0 0 0\n"
+            + "0 0 0 0";
+    private static final String DOUBLE_PAIR_COLUMN =
+        "2 0 0 0\n"
+            + "2 0 0 0\n"
+            + "4 0 0 0\n"
+            + "4 0 0 0";
+    private static final String MERGED_TOP_COLUMN =
+        "4 0 0 0\n"
+            + "8 0 0 0\n"
+            + "0 0 0 0\n"
+            + "0 0 0 0";
+    private static final String DOUBLE_PAIR_ROW =
+        "2 2 4 4\n"
+            + "0 0 0 0\n"
+            + "0 0 0 0\n"
+            + "0 0 0 0";
+    private static final String MERGED_LEFT_ROW =
+        "4 8 0 0\n"
+            + "0 0 0 0\n"
+            + "0 0 0 0\n"
+            + "0 0 0 0";
+
+    static Stream<Arguments> boardAfterMoveCases() {
+        return Stream.of(
+            Arguments.of("RIGHT preserves tile order", COMPACTED_LEFT_ROW, Direction.RIGHT, RIGHT_ROW_PAIR),
+            Arguments.of("UP keeps a full column unchanged", FULL_COLUMN, Direction.UP, FULL_COLUMN),
+            Arguments.of("UP compacts tiles from the bottom", BOTTOM_COLUMN_PAIR, Direction.UP, COMPACTED_TOP_COLUMN),
+            Arguments.of("UP merges two pairs in one column", DOUBLE_PAIR_COLUMN, Direction.UP, MERGED_TOP_COLUMN),
+            Arguments.of("LEFT keeps a full row unchanged", FULL_ROW, Direction.LEFT, FULL_ROW),
+            Arguments.of("LEFT compacts tiles from the right", RIGHT_ROW_PAIR, Direction.LEFT, COMPACTED_LEFT_ROW),
+            Arguments.of("LEFT merges two pairs in one row", DOUBLE_PAIR_ROW, Direction.LEFT, MERGED_LEFT_ROW));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("boardAfterMoveCases")
+    void moveUpdatesBoardState(
+            String scenario, String initialBoardText, Direction direction, String expectedBoardText) {
+        Board board = BoardParser.parse(initialBoardText);
+        Board expectedBoard = BoardParser.parse(expectedBoardText);
+
+        board.move(direction);
+
+        assertEquals(expectedBoard, board);
     }
 }

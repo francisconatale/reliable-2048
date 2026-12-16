@@ -1,12 +1,9 @@
-package ar.edu.unrc.game2048;
+package ar.edu.unrc.game2048.model;
 
 /**
  * Strategy for generating new tiles for a {@link Board}.
  */
-@FunctionalInterface
 public interface TileSpawner {
-
-    TileSpawner NONE = () -> Cell.EMPTY;
 
     Cell nextCell();
 

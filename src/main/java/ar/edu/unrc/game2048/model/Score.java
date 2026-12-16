@@ -1,4 +1,4 @@
-package ar.edu.unrc.game2048;
+package ar.edu.unrc.game2048.model;
 
 public class Score {
     int score;

@@ -1,8 +1,8 @@
 package ar.edu.unrc.game2048.manual.utils;
 
-import ar.edu.unrc.game2048.Board;
-import ar.edu.unrc.game2048.Cell;
-import ar.edu.unrc.game2048.Position;
+import ar.edu.unrc.game2048.model.Board;
+import ar.edu.unrc.game2048.model.Cell;
+import ar.edu.unrc.game2048.model.Position;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;

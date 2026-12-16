@@ -1,4 +1,4 @@
-package ar.edu.unrc.game2048;
+package ar.edu.unrc.game2048.model;
 
 /**
  * Result of executing a move on a {@link Board}.

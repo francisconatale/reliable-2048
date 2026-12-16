@@ -1,4 +1,4 @@
-package ar.edu.unrc.game2048;
+package ar.edu.unrc.game2048.model;
 
 import ar.edu.unrc.game2048.move.MoveProvider;
 import java.util.Arrays;

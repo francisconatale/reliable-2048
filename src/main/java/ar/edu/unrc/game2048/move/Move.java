@@ -1,6 +1,6 @@
 package ar.edu.unrc.game2048.move;
 
-import ar.edu.unrc.game2048.Cell;
+import ar.edu.unrc.game2048.model.Cell;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

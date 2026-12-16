@@ -1,4 +1,4 @@
-package ar.edu.unrc.game2048;
+package ar.edu.unrc.game2048.model;
 
 import java.util.Objects;
 import java.util.Set;
@@ -21,7 +21,7 @@ public class Game {
     }
 
     public Game(Board board) {
-        this(board, new Score(0), TileSpawner.NONE);
+        this(board, new Score(0), new NoTileSpawner());
     }
 
     public Game(Board board, TileSpawner tileSpawner) {
