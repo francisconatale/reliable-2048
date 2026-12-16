@@ -37,3 +37,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# Generated test and mutation reports
+test-reports/
+
