@@ -8,9 +8,17 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 public class ScoreTest {
 
-    @ParameterizedTest(name = "Score negativo {0} lanza IllegalArgumentException")
+    @ParameterizedTest(name = "negative score: {0}")
     @ValueSource(ints = {-1, -4, -2048})
-    public void negativeScoreThrowsTest(int negative) {
-        assertThrows(IllegalArgumentException.class, () -> new Score(negative));
+    void rejectsNegativeInitialScore(int negativeScore) {
+        assertThrows(IllegalArgumentException.class, () -> new Score(negativeScore));
+    }
+
+    @ParameterizedTest(name = "non-positive increment: {0}")
+    @ValueSource(ints = {-1, -4, -2048, 0})
+    void rejectsNonPositiveIncrement(int increment) {
+        Score score = new Score(0);
+
+        assertThrows(IllegalArgumentException.class, () -> score.increaseScore(increment));
     }
 }

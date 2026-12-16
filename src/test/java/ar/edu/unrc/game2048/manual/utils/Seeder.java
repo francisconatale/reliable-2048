@@ -1,71 +1,72 @@
 package ar.edu.unrc.game2048.manual.utils;
+
 import ar.edu.unrc.game2048.Board;
-import ar.edu.unrc.game2048.Position;
 import ar.edu.unrc.game2048.Cell;
-import java.util.*;
+import ar.edu.unrc.game2048.Position;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+
 public class Seeder {
-    private static final List<Position> DIRECTIONS = Arrays.asList(
-            new Position(0, 1),
-            new Position(1, 0),
-            new Position(-1, 0),
-            new Position(0, -1)
-    );
-    private static final List<Integer> POSSIBLE_VALUES = Arrays.asList(
-            2, 4, 8, 16, 32, 64, 128, 256, 512, 1024
-    );
+
+    private static final List<Position> NEIGHBOR_OFFSETS =
+        Arrays.asList(new Position(0, 1), new Position(1, 0), new Position(-1, 0), new Position(0, -1));
+    private static final List<Integer> POSSIBLE_VALUES =
+        Arrays.asList(2, 4, 8, 16, 32, 64, 128, 256, 512, 1024);
+
     private final Random random = new Random(42L);
-    
-    public void seederLostBoard(Board board) {
+
+    public void fillAsLosingBoard(Board board) {
         int size = board.getSize();
         for (int row = 0; row < size; row++) {
-            for (int col = 0; col < size; col++) {
-                Position position = new Position(row, col);
-                List<Integer> neighbors = valueOfNeighborCells(position, board);
-                board.setCell(
-                        row,
-                        col,
-                        new Cell(unusedNeighborValue(neighbors))
-                );
+            for (int column = 0; column < size; column++) {
+                Position position = new Position(row, column);
+                List<Integer> neighborValues = neighborValues(position, board);
+                board.setCell(row, column, new Cell(valueNotUsedByNeighbors(neighborValues)));
             }
         }
     }
-    public void seederBoard(Board board, int expectedCells){
+
+    public void fillWithRandomTiles(Board board, int tileCount) {
         Set<Position> positionsToFill = new LinkedHashSet<>();
-        while(positionsToFill.size() < expectedCells){
+        while (positionsToFill.size() < tileCount) {
             int row = random.nextInt(board.getSize());
-            int col = random.nextInt(board.getSize());
-            positionsToFill.add(new Position(row,col));
+            int column = random.nextInt(board.getSize());
+            positionsToFill.add(new Position(row, column));
         }
-        for(Position position : positionsToFill) {
-        board.setCell(position.row, position.col, new Cell(getRandomPossibleValue()));
+        for (Position position : positionsToFill) {
+            board.setCell(position.row, position.col, new Cell(randomPossibleValue()));
         }
     }
-    private int getRandomPossibleValue(){
+
+    private int randomPossibleValue() {
         return POSSIBLE_VALUES.get(random.nextInt(POSSIBLE_VALUES.size()));
     }
 
-    // get a neighbors of {cell} located in {position}
-    private List<Integer> valueOfNeighborCells(Position position, Board board) {
+    private List<Integer> neighborValues(Position position, Board board) {
         List<Integer> values = new LinkedList<>();
-        for (Position direction : DIRECTIONS) {
-            int row = position.row + direction.row;
-            int col = position.col + direction.col;
-            if (isValidPosition(row, col, board.getSize()))
-                values.add(board.getCell(row, col).getValue());
+        for (Position offset : NEIGHBOR_OFFSETS) {
+            int row = position.row + offset.row;
+            int column = position.col + offset.col;
+            if (isInsideBoard(row, column, board.getSize())) {
+                values.add(board.getCell(row, column).getValue());
+            }
         }
         return values;
     }
 
-    private boolean isValidPosition(int row, int col, int size) {
-        return row >= 0 && row < size
-                && col >= 0 && col < size;
+    private boolean isInsideBoard(int row, int column, int size) {
+        return row >= 0 && row < size && column >= 0 && column < size;
     }
 
-    private int unusedNeighborValue(List<Integer> excluded) {
-        List<Integer> available = new LinkedList<>(POSSIBLE_VALUES);
-        for (Integer value : excluded) {
-            available.remove(value);
+    private int valueNotUsedByNeighbors(List<Integer> neighborValues) {
+        List<Integer> availableValues = new LinkedList<>(POSSIBLE_VALUES);
+        for (Integer value : neighborValues) {
+            availableValues.remove(value);
         }
-        return available.get(random.nextInt(available.size()));
+        return availableValues.get(random.nextInt(availableValues.size()));
     }
 }

@@ -9,7 +9,8 @@ import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
 import org.junit.platform.launcher.listeners.TestExecutionSummary;
 
 import java.io.PrintWriter;
-// imtermediate for junit 4 and 5
+
+// Runs selected JUnit 4/5 test classes from the command line (used by Daikon scripts).
 public class DaikonTestRunner {
     public static void main(String[] args) {
         LauncherDiscoveryRequestBuilder builder = LauncherDiscoveryRequestBuilder.request();

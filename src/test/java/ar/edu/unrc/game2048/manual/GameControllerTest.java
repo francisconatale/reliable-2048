@@ -1,20 +1,20 @@
 package ar.edu.unrc.game2048.manual;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import ar.edu.unrc.game2048.Board;
 import ar.edu.unrc.game2048.Cell;
 import ar.edu.unrc.game2048.Game;
 import ar.edu.unrc.game2048.controller.GameController;
 import ar.edu.unrc.game2048.view.GameView;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 public class GameControllerTest {
 
     @Test
-    public void testRejectsNullDependencies() {
+    void rejectsNullDependencies() {
         Game game = new Game(new Board(4));
         GameView view = Mockito.mock(GameView.class);
 
@@ -23,7 +23,7 @@ public class GameControllerTest {
     }
 
     @Test
-    public void testPlayExecutesMoveUpdatesScoreAndQuits() {
+    void moveCommandUpdatesGameAndQuitStopsLoop() {
         Board board = new Board(4);
         board.setCell(0, 0, new Cell(2));
         board.setCell(1, 0, new Cell(2));
@@ -38,7 +38,7 @@ public class GameControllerTest {
     }
 
     @Test
-    public void testPlayTerminatesWhenGameIsLosing() {
+    void stopsImmediatelyWhenGameIsAlreadyLost() {
         Board board = new Board(2);
         board.setCell(0, 0, new Cell(2));
         board.setCell(0, 1, new Cell(4));
@@ -53,7 +53,7 @@ public class GameControllerTest {
     }
 
     @Test
-    public void testPlayHandlesDownLeftRightCommands() {
+    void handlesDownLeftAndRightCommands() {
         Board board = new Board(4);
         board.setCell(0, 0, new Cell(2));
         board.setCell(0, 1, new Cell(2));
@@ -68,7 +68,7 @@ public class GameControllerTest {
     }
 
     @Test
-    public void testPlayAllowsContinuingAfterReaching2048() {
+    void allowsMoveAfterWinningTileIsReached() {
         Board board = new Board(4);
         board.setCell(0, 0, new Cell(2048));
         board.setCell(0, 1, new Cell(2));

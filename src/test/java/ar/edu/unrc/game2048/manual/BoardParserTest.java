@@ -1,23 +1,25 @@
 package ar.edu.unrc.game2048.manual;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import ar.edu.unrc.game2048.Board;
 import ar.edu.unrc.game2048.Cell;
 import ar.utils.BoardParser;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import java.util.stream.Stream;
-
-import static org.junit.jupiter.api.Assertions.*;
-
 public class BoardParserTest {
 
     @Test
-    public void parseValidBoardWithZerosAndWhitespaceTest() {
-        Board board = BoardParser.parse(new String[]{" 2 ", "0", " 4", "8 "});
+    void parsesValidBoardWithZerosAndWhitespace() {
+        String[] input = new String[] {" 2 ", "0", " 4", "8 "};
+
+        Board board = BoardParser.parse(input);
 
         assertEquals(2, board.getSize());
         assertEquals(new Cell(2), board.getCell(0, 0));
@@ -27,45 +29,49 @@ public class BoardParserTest {
     }
 
     @Test
-    public void parseSingleCellBoardTest() {
-        Board board = BoardParser.parse(new String[]{"16"});
+    void parsesSingleCellBoard() {
+        Board board = BoardParser.parse(new String[] {"16"});
 
         assertEquals(1, board.getSize());
         assertEquals(new Cell(16), board.getCell(0, 0));
     }
 
-    @ParameterizedTest(name = "parse con entrada vacía o null lanza IllegalArgumentException")
+    @ParameterizedTest(name = "empty or null input: {0}")
     @MethodSource("emptyOrNullInputs")
-    public void parseNullOrEmptyThrowsIllegalArgumentTest(String[] input) {
+    void rejectsEmptyOrNullInput(String[] input) {
         assertThrows(IllegalArgumentException.class, () -> BoardParser.parse(input));
     }
 
     private static Stream<Arguments> emptyOrNullInputs() {
         return Stream.of(
             Arguments.of((Object) null),
-            Arguments.of((Object) new String[]{}),
-            Arguments.of((Object) new String[]{"", "   ", "\t"})
-        );
+            Arguments.of((Object) new String[] {}),
+            Arguments.of((Object) new String[] {"", "   ", "\t"}));
     }
 
-    @ParameterizedTest(name = "parse con {0} elementos (no cuadrado perfecto) lanza IllegalArgumentException")
+    @ParameterizedTest(name = "{0} elements (not a perfect square)")
     @ValueSource(ints = {2, 3, 5, 6})
-    public void parseNonSquareLengthThrowsIllegalArgumentTest(int count) {
-        String[] input = new String[count];
-        for (int i = 0; i < count; i++) {
-            input[i] = "2";
+    void rejectsNonSquareInput(int elementCount) {
+        String[] input = new String[elementCount];
+        for (int index = 0; index < elementCount; index++) {
+            input[index] = "2";
         }
+
         assertThrows(IllegalArgumentException.class, () -> BoardParser.parse(input));
     }
 
     @Test
-    public void parseNonNumericValueThrowsNumberFormatTest() {
-        assertThrows(NumberFormatException.class, () -> BoardParser.parse(new String[]{"2", "abc", "4", "8"}));
+    void rejectsNonNumericValue() {
+        String[] input = new String[] {"2", "abc", "4", "8"};
+
+        assertThrows(NumberFormatException.class, () -> BoardParser.parse(input));
     }
 
-    @ParameterizedTest(name = "parse con valor de celda inválido {0} lanza IllegalArgumentException")
+    @ParameterizedTest(name = "invalid cell value: {0}")
     @ValueSource(strings = {"3", "-2", "1"})
-    public void parseInvalidCellValueThrowsIllegalArgumentTest(String invalidValue) {
-        assertThrows(IllegalArgumentException.class, () -> BoardParser.parse(new String[]{invalidValue}));
+    void rejectsInvalidCellValue(String invalidValue) {
+        String[] input = new String[] {invalidValue};
+
+        assertThrows(IllegalArgumentException.class, () -> BoardParser.parse(input));
     }
 }
