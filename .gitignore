@@ -28,6 +28,7 @@ target/
 evosuite-report/
 .scaffolding_list.tmp
 .vscode/
+.opencode/
 
 # Python
 __pycache__/
