@@ -59,10 +59,11 @@ public class CellTest {
         assertThrows(IllegalArgumentException.class, () -> cell.mergeWith(null));
     }
 
-    @Test
-    public void zeroAndOneCellValuesThrowException() {
-        assertThrows(IllegalArgumentException.class, () -> new Cell(0));
-        assertThrows(IllegalArgumentException.class, () -> new Cell(1));
+    @ParameterizedTest(name = "new Cell({0}) lanza IllegalArgumentException")
+    @ValueSource(ints = {0, 1, -1, 3, 5, 6, 10, 100})
+    public void invalidCellValueThrowsException(int invalidValue) {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> new Cell(invalidValue));
+        assertEquals("Cell value must be a power of 2 greater than 1: " + invalidValue, ex.getMessage());
     }
 
     @Test
@@ -73,20 +74,19 @@ public class CellTest {
     }
 
     @Test
-    public void negativeCellValueThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> new Cell(-1));
-    }
-
-    @ParameterizedTest(name = "Valor no potencia de dos {0} lanza IllegalArgumentException")
-    @ValueSource(ints = {3, 5, 6, 10, 100})
-    public void nonPowerOfTwoCellValueThrowsException(int invalidValue) {
-        assertThrows(IllegalArgumentException.class, () -> new Cell(invalidValue));
-    }
-
-    @Test
     public void testEmptyCellCannotMerge() {
         Cell cell = Cell.EMPTY;
         Cell otherCell = Cell.EMPTY;
         assertFalse(cell.canMergeWith(otherCell));
+    }
+
+    @Test
+    public void equalsContract() {
+        Cell a = new Cell(2);
+        assertEquals(a, a);
+        assertEquals(new Cell(2), a);
+        assertNotEquals(new Cell(4), a);
+        assertNotEquals(null, a);
+        assertNotEquals("2", a);
     }
 }
