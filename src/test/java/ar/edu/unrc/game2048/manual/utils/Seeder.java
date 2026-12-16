@@ -13,7 +13,7 @@ public class Seeder {
     private static final List<Integer> POSSIBLE_VALUES = Arrays.asList(
             2, 4, 8, 16, 32, 64, 128, 256, 512, 1024
     );
-    private final Random random = new Random();
+    private final Random random = new Random(42L);
     
     public void seederLostBoard(Board board) {
         int size = board.getSize();

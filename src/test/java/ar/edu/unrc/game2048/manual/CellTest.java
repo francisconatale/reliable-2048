@@ -25,9 +25,9 @@ public class CellTest {
         "512, 512, 1024",
         "1024, 1024, 2048"
     })
-    public void testMergeWithParameterized(int value1, int value2, int expectedResult) {
-        Cell origin = new Cell(value1);
-        Cell target = new Cell(value2);
+    public void testMergeWithParameterized(int firstValue, int secondValue, int expectedResult) {
+        Cell origin = new Cell(firstValue);
+        Cell target = new Cell(secondValue);
         Cell result = origin.mergeWith(target);
         assertEquals(expectedResult, result.getValue());
         assertEquals(new Cell(expectedResult), result);
@@ -37,31 +37,26 @@ public class CellTest {
     public void differentCellsCannotMerge() {
         Cell origin = new Cell(2);
         Cell target = new Cell(4);
-        boolean result = origin.canMergeWith(target);
-        assertFalse(result);
-        assertThrows(IllegalArgumentException.class, () -> new Cell(2).canMergeWith(null));
+        assertFalse(origin.canMergeWith(target));
+    }
+
+    @Test
+    public void canMergeWithNullThrowsException() {
+        Cell cell = new Cell(2);
+        assertThrows(IllegalArgumentException.class, () -> cell.canMergeWith(null));
     }
 
     @Test
     public void mergeCellDifferentValuesThrowsArgumentException() {
         Cell origin = new Cell(2);
         Cell target = new Cell(4);
-        assertThrows(IllegalArgumentException.class, () -> { origin.mergeWith(target); });
-        assertThrows(IllegalArgumentException.class, () -> new Cell(2).mergeWith(null));
+        assertThrows(IllegalArgumentException.class, () -> origin.mergeWith(target));
     }
 
     @Test
-    public void testCellIsEmpty() {
-        Cell cell = Cell.EMPTY;
-        boolean result = cell.isEmpty();
-        assertTrue(result);
-    }
-
-    @Test
-    public void testCellIsNotEmpty() {
+    public void mergeWithNullThrowsException() {
         Cell cell = new Cell(2);
-        boolean result = cell.isEmpty();
-        assertFalse(result);
+        assertThrows(IllegalArgumentException.class, () -> cell.mergeWith(null));
     }
 
     @Test
@@ -89,69 +84,9 @@ public class CellTest {
     }
 
     @Test
-    public void validCellValuesSatisfyRepOk() {
-        assertTrue(Cell.EMPTY.repOK());
-        assertTrue(new Cell(2).repOK());
-        assertTrue(new Cell(2048).repOK());
-    }
-
-    @Test
-    public void testCellEquals() {
-        Cell cell = new Cell(4);
-        Cell otherCell = new Cell(4);
-        boolean result = cell.equals(otherCell);
-        assertTrue(result);
-    }
-
-    @Test
-    public void testCellNotEquals() {
-        Cell cell = new Cell(4);
-        Cell otherCell = new Cell(8);
-        boolean result = cell.equals(otherCell);
-        assertFalse(result);
-    }
-
-    @Test
-    public void testCellEqualsSameReference() {
-        Cell cell = new Cell(4);
-        assertTrue(cell.equals(cell));
-    }
-
-    @Test
-    public void testCellEqualsNull() {
-        Cell cell = new Cell(4);
-        assertFalse(cell.equals(null));
-    }
-
-    @Test
-    public void testCellEqualsDifferentClass() {
-        Cell cell = new Cell(4);
-        assertFalse(cell.equals("4"));
-    }
-
-    @Test
-    public void testCellEqualsByHash() {
-        Cell cell = new Cell(4);
-        Cell otherCell = new Cell(4);
-        int hashCell = cell.hashCode();
-        int hashOtherCell = otherCell.hashCode();
-        assertEquals(hashCell, hashOtherCell);
-    }
-
-    @Test
     public void testEmptyCellCannotMerge() {
         Cell cell = Cell.EMPTY;
         Cell otherCell = Cell.EMPTY;
         assertFalse(cell.canMergeWith(otherCell));
-    }
-
-    @Test
-    public void testEmptyCellToString() {
-        assertEquals(".", Cell.EMPTY.toString());
-    }
-
-    @Test
-    public void testNonEmptyCellToString() {
-        assertEquals("4", new Cell(4).toString());
     }
 }

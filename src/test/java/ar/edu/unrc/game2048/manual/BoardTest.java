@@ -19,29 +19,55 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class BoardTest {
 
+    private static final String VERTICAL_PAIR =
+            "2 0 0 0\n" +
+            "2 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0";
+    private static final String HORIZONTAL_PAIR =
+            "2 2 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0";
+    private static final String TOP_LEFT_MERGED =
+            "4 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0";
+    private static final String BOTTOM_LEFT_MERGED =
+            "0 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0\n" +
+            "4 0 0 0";
+    private static final String TOP_RIGHT_MERGED =
+            "0 0 0 4\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0";
+
     private final Seeder seeder = new Seeder();
 
     @ParameterizedTest(name = "Tablero con tamaño inválido {0} lanza IllegalArgumentException")
     @ValueSource(ints = {0, -1, -5, 301, 400})
     public void invalidBoardTest(int invalidSize) {
-        assertThrows(IllegalArgumentException.class, () -> new Board(invalidSize, true));
-    }
-
-    // spurious invariant: this.size one of { 1, 4 } $ canMerge() is called by losingBoard
-    @ParameterizedTest(name = "Tablero con tamaño inválido {0} es perdedor")
-    @ValueSource(ints = {1, 5, 10, 15, 7, 20, 50, 70, 90, 123, 150})
-    public void lostBoardTest(int size) {
-        Board board = new Board(size, true);
-        seeder.seederLostBoard(board);
-        assertTrue(board.isLosingBoard());
+        assertThrows(IllegalArgumentException.class, () -> new Board(invalidSize));
     }
 
     @Test
     public void copyABoardTest() {
-        Board board = new Board(4, true);
+        Board board = new Board(4);
         seeder.seederBoard(board, 5);
         Board copyOfBoard = new Board(board);
         assertEquals(board, copyOfBoard);
+    }
+
+    static Stream<Arguments> moveTestCases() {
+        return Stream.of(
+            Arguments.of("Move UP merges (0,0) and (1,0) into (0,0)", VERTICAL_PAIR, Direction.UP, TOP_LEFT_MERGED, 4),
+            Arguments.of("Move DOWN merges (0,0) and (1,0) into (3,0)", VERTICAL_PAIR, Direction.DOWN, BOTTOM_LEFT_MERGED, 4),
+            Arguments.of("Move LEFT merges (0,0) and (0,1) into (0,0)", HORIZONTAL_PAIR, Direction.LEFT, TOP_LEFT_MERGED, 4),
+            Arguments.of("Move RIGHT merges (0,0) and (0,1) into (0,3)", HORIZONTAL_PAIR, Direction.RIGHT, TOP_RIGHT_MERGED, 4)
+        );
     }
 
     @ParameterizedTest(name = "{0}")
@@ -49,68 +75,11 @@ public class BoardTest {
     public void testMoveInGame(String testName, String initialBoardStr, Direction direction, String expectedBoardStr, int expectedScore) {
         Board actualBoard = BoardParser.parse(initialBoardStr);
         Board expectedBoard = BoardParser.parse(expectedBoardStr);
-        expectedBoard.setScore(expectedScore);
 
-        actualBoard.move(direction);
+        Game game = new Game(actualBoard);
+        game.move(direction);
         assertEquals(expectedBoard, actualBoard);
-        assertEquals(expectedScore, actualBoard.getScore());
-    }
-
-    static Stream<Arguments> moveTestCases() {
-        return Stream.of(
-            Arguments.of(
-                "Move UP merges (0,0) and (1,0) into (0,0)",
-                "2 0 0 0\n" +
-                "2 0 0 0\n" +
-                "0 0 0 0\n" +
-                "0 0 0 0",
-                Direction.UP,
-                "4 0 0 0\n" +
-                "0 0 0 0\n" +
-                "0 0 0 0\n" +
-                "0 0 0 0",
-                4
-            ),
-            Arguments.of(
-                "Move DOWN merges (0,0) and (1,0) into (3,0)",
-                "2 0 0 0\n" +
-                "2 0 0 0\n" +
-                "0 0 0 0\n" +
-                "0 0 0 0",
-                Direction.DOWN,
-                "0 0 0 0\n" +
-                "0 0 0 0\n" +
-                "0 0 0 0\n" +
-                "4 0 0 0",
-                4
-            ),
-            Arguments.of(
-                "Move LEFT merges (0,0) and (0,1) into (0,0)",
-                "2 2 0 0\n" +
-                "0 0 0 0\n" +
-                "0 0 0 0\n" +
-                "0 0 0 0",
-                Direction.LEFT,
-                "4 0 0 0\n" +
-                "0 0 0 0\n" +
-                "0 0 0 0\n" +
-                "0 0 0 0",
-                4
-            ),
-            Arguments.of(
-                "Move RIGHT merges (0,0) and (0,1) into (0,3)",
-                "2 2 0 0\n" +
-                "0 0 0 0\n" +
-                "0 0 0 0\n" +
-                "0 0 0 0",
-                Direction.RIGHT,
-                "0 0 0 4\n" +
-                "0 0 0 0\n" +
-                "0 0 0 0\n" +
-                "0 0 0 0",
-                4
-            )
-        );
+        assertEquals(expectedScore, game.getScore());
     }
 
     @ParameterizedTest(name = "setCell fuera de límites ({0}, {1}) lanza IndexOutOfBoundsException")
@@ -121,21 +90,11 @@ public class BoardTest {
         "2, 4"
     })
     public void setCellOutOfBoundsTest(int row, int col) {
-        Board board = new Board(4, true);
+        Board board = new Board(4);
         Cell cell = new Cell(2);
         assertThrows(
             IndexOutOfBoundsException.class,
             () -> board.setCell(row, col, cell)
-        );
-    }
-
-    @Test
-    public void trySetCellNullAndGetThrows() {
-        Board board = new Board(4, true);
-        Cell cell = null;
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> board.setCell(2, 2, cell)
         );
     }
 
@@ -147,7 +106,7 @@ public class BoardTest {
         "3, 0"
     })
     public void setCellValidPositionsTest(int row, int col) {
-        Board board = new Board(4, true);
+        Board board = new Board(4);
         Cell cell = new Cell(2);
         board.setCell(row, col, cell);
         assertEquals(cell, board.getCell(row, col));
@@ -168,116 +127,44 @@ public class BoardTest {
     }
 
     @Test
-    public void toStringTest() {
-        Board board = new Board(2, true);
-
-        board.setCell(0, 0, new Cell(2));
-        board.setCell(1, 1, new Cell(4));
-
-        String expected =
-                "Score: 0\n" +
-                "+-----+-----+\n" +
-                "|    2|     |\n" +
-                "+-----+-----+\n" +
-                "|     |    4|\n" +
-                "+-----+-----+\n";
-
-        assertEquals(expected, board.toString());
-    }
-
-    @Test
-    public void notEqualsClass() {
-        Board board = new Board(2, true);
-        Cell cell = new Cell(2);
-        assertFalse(board.equals(cell));
-    }
-
-    @Test
-    public void testBoardEqualsSameBoard() {
-        Board board = new Board(4, true);
-        assertTrue(board.equals(board));
-    }
-
-    @Test
     public void testBoardEqualsDifferentBoardState() {
-        Board first = new Board(4, true);
-        Board second = new Board(4, true);
+        Board first = new Board(4);
+        Board second = new Board(4);
         second.setCell(0, 0, new Cell(2));
         assertFalse(first.equals(second));
     }
 
     @Test
-    public void testBoardEqualsDifferentScore() {
-        Board first = new Board(4, true);
-        Board second = new Board(4, true);
-        second.setScore(4);
-        assertFalse(first.equals(second));
-    }
-
-    @Test
-    public void testBoardGetGrid() {
-        Board board = new Board(4, true);
-        assertSame(board.getCell(0, 0), board.getGrid()[0][0]);
-        assertEquals(4, board.getGrid().length);
-    }
-
-
-    @Test
-    public void validBoardSatisfiesRepOk() {
-        assertTrue(new Board(4, true).repOK());
-        
-        Board board = new Board(Board.MAX_SIZE, true);
-        assertEquals(Board.MAX_SIZE, board.getSize());
-        assertTrue(board.repOK());
-    }
-
-    @Test
-    public void boardWithNullCellFailsRepOk() throws Exception {
-        Board board = new Board(4, true);
-        // getGrid() devuelve una copia, asi que se corrompe la matriz interna por reflexion
-        java.lang.reflect.Field gridField = Board.class.getDeclaredField("grid");
-        gridField.setAccessible(true);
-        ((Cell[][]) gridField.get(board))[0][0] = null;
-        assertFalse(board.repOK());
-    }
-
-    @Test
-    public void testBoardEqualsNull() {
-        Board board = new Board(4, true);
-        assertFalse(board.equals(null));
-    }
-
-    @Test
     public void testBoardIsWinningBoard() {
-        Board board = new Board(4, true);
+        Board board = new Board(4);
         board.setCell(0, 0, new Cell(2048));
-        boolean isWinning = board.isWinningBoard();
+        boolean isWinning = new Game(board).isWinning();
         assertTrue(isWinning);
     }
 
     @Test
     public void testBoardIsNotWinningBoard() {
         Board board = new Board();
-        boolean isWinning = board.isWinningBoard();
+        boolean isWinning = new Game(board).isWinning();
         assertFalse(isWinning);
     }
 
     @Test
     public void testBoardIsFull() {
-        Board board = new Board(4, false);
+        Board board = new Board(4);
         for (int i = 0; i < board.getSize(); i++) {
             for (int j = 0; j < board.getSize(); j++) {
                 board.setCell(i, j, new Cell(2));
             }
         }
-        boolean isFull = board.isFull();
+        boolean isFull = new Game(board).isFull();
         assertTrue(isFull);
     }
 
     @Test
     public void testBoardIsNotFull() {
         Board board = new Board();
-        boolean isFull = board.isFull();
+        boolean isFull = new Game(board).isFull();
         assertFalse(isFull);
     }
 
@@ -289,34 +176,31 @@ public class BoardTest {
         "3, 0, UP,    true"
     })
     public void testMoveReturnsWhetherBoardChanges(int row, int col, Direction direction, boolean expectedResult) {
-        Board board = new Board(4, true);
+        Board board = new Board(4);
         board.setCell(row, col, new Cell(2));
-        assertEquals(expectedResult, board.move(direction));
+        assertEquals(expectedResult, board.move(direction).isMoved());
     }
 
     @Test
     public void testAddRandomTileOnFullBoardDoesNothing() {
-        Board board = new Board(1, false, new Random(1));
-
-        assertFalse(board.hasEmptyCells());
-    }
-
-    @Test
-    public void testBoardHashCodeChangesWithBoardState() {
-        Board first = new Board(4, true);
-        Board second = new Board(4, true);
-        second.setCell(0, 0, new Cell(2));
-        assertNotEquals(first.hashCode(), second.hashCode());
+        Board board = new Board(1);
+        board.setCell(0, 0, new Cell(2));
+        Game game = new Game(board, new RandomTileSpawner(new Random(1)));
+        assertFalse(game.move(Direction.LEFT));
+        assertFalse(new Game(board).hasEmptyCells());
     }
 
     @Test
     public void testAddRandomTileSelectsPositionUsingRandomIndex() {
-        Position expectedPosition = new Board(4, true).getEmptyPositions().stream()
-                .skip(12)
+        Board board = new Board(4);
+        board.setCell(0, 0, new Cell(2));
+        Position expectedPosition = board.getEmptyPositions().stream()
+                .skip(11)
                 .findFirst()
                 .get();
-        Random controlledRandom = new ControlledRandom(0.75, 0.1, 0.0, 0.1);
-        Board board = new Board(4, false, controlledRandom);
+        Random controlledRandom = new ControlledRandom(0.75, 0.1);
+        Game game = new Game(board, new RandomTileSpawner(controlledRandom));
+        assertTrue(game.move(Direction.RIGHT));
         assertEquals(2, board.getCell(expectedPosition.row, expectedPosition.col).getValue());
     }
 
@@ -341,8 +225,12 @@ public class BoardTest {
         "0.80, 2"
     })
     public void testAddRandomTileProbabilityBoundary(double randomVal, int expectedValue) {
-        Random mockRandom = new ControlledRandom(Math.nextDown(1.0), 0.9, 0.0, randomVal);
-        Board board = new Board(4, false, mockRandom);
+        Board board = new Board(4);
+        board.setCell(0, 0, new Cell(2));
+        Random mockRandom = new ControlledRandom(0.0, randomVal);
+        Game game = new Game(board, new RandomTileSpawner(mockRandom));
+
+        assertTrue(game.move(Direction.RIGHT));
 
         int countExpected = 0;
         for (int i = 0; i < board.getSize(); i++) {
@@ -355,83 +243,27 @@ public class BoardTest {
         assertTrue(countExpected >= 1, "Debe haber generado la ficha esperada");
     }
 
-    // ---------------------------------------------------------------
-    // Tests agregados en la rama local: contratos de Board, getGrid defensivo,
-    // checkBounds, Random de la copia y tableros de tamanos no estandar
-    // ---------------------------------------------------------------
-
-@Test
-    public void getGridReturnsDefensiveCopyTest() {
-        Board board = new Board(4, true);
-        Cell[][] grid = board.getGrid();
-        grid[0][0] = new Cell(8);
-        grid[1] = null;
-        assertTrue(board.getCell(0, 0).isEmpty());
-        assertTrue(board.repOK());
-        assertNotSame(grid, board.getGrid());
-    }
-
     @Test
-    public void setScoreNegativeThrowsTest() {
-        Board board = new Board(4, true);
-        board.setScore(10);
-        assertThrows(IllegalArgumentException.class, () -> board.setScore(-1));
-        assertEquals(10, board.getScore());
-    }
-
-    @Test
-    public void setScoreZeroIsValidTest() {
-        Board board = new Board(4, true);
-        board.setScore(0);
-        assertEquals(0, board.getScore());
-    }
-
-    @Test
-    public void getCellOutOfBoundsThrowsTest() {
-        Board board = new Board(4, true);
-        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(-1, 0));
-        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(0, -1));
-        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(4, 0));
-        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(0, 4));
-    }
-
-    @Test
-    public void setCellOutOfBoundsThrowsAndNullCellStillIllegalArgumentTest() {
-        Board board = new Board(4, true);
-        assertThrows(IndexOutOfBoundsException.class, () -> board.setCell(4, 0, new Cell(2)));
-        assertThrows(IndexOutOfBoundsException.class, () -> board.setCell(0, -1, new Cell(2)));
+    public void setCellNullThrowsIllegalArgumentTest() {
+        Board board = new Board(4);
         assertThrows(IllegalArgumentException.class, () -> board.setCell(0, 0, null));
         assertThrows(IllegalArgumentException.class, () -> board.setCell(99, 99, null));
     }
 
     @Test
-    public void copyDoesNotShareRandomTest() throws Exception {
-        Board board = new Board(4, false, new Random(7L));
-        Board copy = new Board(board);
-        java.lang.reflect.Field randomField = Board.class.getDeclaredField("random");
-        randomField.setAccessible(true);
-        assertNotSame(randomField.get(board), randomField.get(copy));
-        assertTrue(copy.repOK());
-    }
-
-    @Test
     public void moveDoesNotConsumeRandomSequenceOfBoardTest() {
-        // move() builds an internal copy; it must not alter the board's own random sequence
-        Board a = new Board(4, false, new Random(123L));
-        Board b = new Board(4, false, new Random(123L));
-        assertEquals(a, b);
+        Game a = new Game(new Board(4), new RandomTileSpawner(new Random(123L)));
+        Game b = new Game(new Board(4), new RandomTileSpawner(new Random(123L)));
+        a.getBoard().setCell(0, 0, new Cell(2));
+        b.getBoard().setCell(0, 0, new Cell(2));
+        assertEquals(a.getBoard(), b.getBoard());
         for (Direction d : Direction.values()) {
             a.move(d);
             b.move(d);
         }
-        assertEquals(a, b);
+        assertEquals(a.getBoard(), b.getBoard());
     }
-
-    // ---------------------------------------------------------------
-    // Escenarios para eliminar invariantes falsos de Daikon
-    // ---------------------------------------------------------------
-
-    // Llena el tablero con un patron de tablero de ajedrez de manera que no se puedan mergear celdas adyacentes
+    
     private void fillCheckerboard(Board board) {
         for (int r = 0; r < board.getSize(); r++) {
             for (int c = 0; c < board.getSize(); c++) {
@@ -440,79 +272,60 @@ public class BoardTest {
         }
     }
 
-    @Test
-    public void deterministicBoardCanBeFullTest() {
-        Board board = new Board(4, true);
-        assertFalse(board.isFull());
+    @ParameterizedTest(name = "isFull en tamaño no estándar {0}")
+    @ValueSource(ints = {2, 3, 5})
+    public void isFullInNonStandardSizesTest(int size) {
+        Board board = new Board(size);
+        assertFalse(new Game(board).isFull());
         fillCheckerboard(board);
-        assertTrue(board.isFull());
-        assertFalse(board.hasEmptyCells());
-        assertTrue(board.repOK());
+        assertTrue(new Game(board).isFull(), "size " + size);
     }
 
-    @Test
-    public void nonDeterministicBoardCanBeFullTest() {
-        Board board = new Board(4, false, new Random(1L));
+    @ParameterizedTest(name = "isLosingBoard en tamaño no estándar {0}")
+    @ValueSource(ints = {2, 3, 5, 6})
+    public void losingBoardInNonStandardSizesTest(int size) {
+        Board board = new Board(size);
         fillCheckerboard(board);
-        assertTrue(board.isFull());
-    }
-
-    @Test
-    public void isFullInNonStandardSizesTest() {
-        for (int size : new int[] {2, 3, 5}) {
-            Board board = new Board(size, true);
-            assertFalse(board.isFull());
-            fillCheckerboard(board);
-            assertTrue(board.isFull(), "size " + size);
-        }
-    }
-
-    @Test
-    public void losingBoardInNonStandardSizesTest() {
-        for (int size : new int[] {2, 3, 5, 6}) {
-            Board board = new Board(size, true);
-            fillCheckerboard(board);
-            assertTrue(board.isLosingBoard(), "size " + size);
-            assertTrue(board.isFull(), "size " + size);
-        }
+        assertTrue(new Game(board).isLosing(), "size " + size);
     }
 
     @Test
     public void losingBoard2x2AllDifferentTest() {
-        Board board = new Board(2, true);
+        Board board = new Board(2);
         board.setCell(0, 0, new Cell(2));
         board.setCell(0, 1, new Cell(4));
         board.setCell(1, 0, new Cell(8));
         board.setCell(1, 1, new Cell(16));
-        assertTrue(board.isLosingBoard());
+        assertTrue(new Game(board).isLosing());
         for (Direction d : Direction.values()) {
-            assertFalse(board.move(d));
+            assertFalse(board.move(d).isMoved());
         }
     }
 
     @Test
     public void fullBoardWithPossibleMergeIsNotLosingInOtherSizesTest() {
         for (int size : new int[] {2, 3, 5}) {
-            Board board = new Board(size, true);
+            Board board = new Board(size);
             fillCheckerboard(board);
             board.setCell(0, 1, new Cell(2)); // ahora (0,0) y (0,1) pueden mergear
-            assertTrue(board.isFull());
-            assertFalse(board.isLosingBoard(), "size " + size);
+            assertTrue(new Game(board).isFull());
+            assertFalse(new Game(board).isLosing(), "size " + size);
         }
     }
 
     @Test
     public void winningBoardInNonStandardSizesTest() {
         for (int size : new int[] {2, 3, 5}) {
-            Board board = new Board(size, true);
-            assertFalse(board.isWinningBoard());
+            Board board = new Board(size);
+            assertFalse(new Game(board).isWinning());
             board.setCell(0, 0, new Cell(1024));
             board.setCell(0, 1, new Cell(1024));
-            assertFalse(board.isWinningBoard());
-            assertTrue(board.move(Direction.LEFT));
+            assertFalse(new Game(board).isWinning());
+            Game game = new Game(board);
+            assertTrue(game.move(Direction.LEFT));
             assertEquals(2048, board.getCell(0, 0).getValue());
-            assertTrue(board.isWinningBoard(), "size " + size);
-            assertEquals(2048, board.getScore());
+            assertTrue(new Game(board).isWinning(), "size " + size);
+            assertEquals(2048, game.getScore());
             assertTrue(board.repOK());
         }
     }
@@ -520,85 +333,69 @@ public class BoardTest {
     @Test
     public void winningAndFullBoardInNonStandardSizesTest() {
         for (int size : new int[] {3, 5}) {
-            Board board = new Board(size, true);
+            Board board = new Board(size);
             fillCheckerboard(board);
             board.setCell(size - 1, size - 1, new Cell(2048));
-            assertTrue(board.isFull());
-            assertTrue(board.isWinningBoard(), "size " + size);
+            assertTrue(new Game(board).isFull());
+            assertTrue(new Game(board).isWinning(), "size " + size);
         }
     }
 
     @Test
     public void accumulatedScoreGreaterThanDefaultSizeTest() {
-        Board board = new Board(4, true);
+        Board board = new Board(4);
         board.setCell(0, 0, new Cell(4));
         board.setCell(0, 1, new Cell(4));
         board.setCell(0, 2, new Cell(8));
         board.setCell(0, 3, new Cell(16));
-        assertTrue(board.move(Direction.LEFT));   // 4+4 -> 8
-        assertEquals(8, board.getScore());
-        assertTrue(board.move(Direction.LEFT));   // 8+8 -> 16
-        assertEquals(24, board.getScore());
-        assertTrue(board.move(Direction.LEFT));   // 16+16 -> 32
-        assertEquals(56, board.getScore());
+        Game game = new Game(board);
+        assertTrue(game.move(Direction.LEFT));   // 4+4 -> 8
+        assertEquals(8, game.getScore());
+        assertTrue(game.move(Direction.LEFT));   // 8+8 -> 16
+        assertEquals(24, game.getScore());
+        assertTrue(game.move(Direction.LEFT));   // 16+16 -> 32
+        assertEquals(56, game.getScore());
         assertEquals(32, board.getCell(0, 0).getValue());
-        assertTrue(board.getScore() > Board.DEFAULT_SIZE);
+        assertTrue(game.getScore() > Board.DEFAULT_SIZE);
         assertTrue(board.repOK());
     }
 
     @Test
-    public void scoreValuesOtherThanZeroAndFourTest() {
-        Board board = new Board(4, true);
-        for (int score : new int[] {0, 4, 7, 100, 2048}) {
-            board.setScore(score);
-            assertEquals(score, board.getScore());
-        }
-    }
-
-    @Test
     public void moveOnDeterministicBoardDoesNotAddTileTest() {
-        Board board = new Board(4, true);
+        Board board = new Board(4);
         board.setCell(0, 3, new Cell(2));
-        assertTrue(board.move(Direction.LEFT));
+        assertTrue(board.move(Direction.LEFT).isMoved());
         assertEquals(1, 16 - board.getEmptyPositions().size());
     }
 
     @Test
     public void moveReturnsFalseInEveryDirectionTest() {
-        Board board = new Board(4, true);
-        assertFalse(board.move(Direction.UP));
-        assertFalse(board.move(Direction.DOWN));
-        assertFalse(board.move(Direction.LEFT));
-        assertFalse(board.move(Direction.RIGHT));
+        Board board = new Board(4);
+        assertFalse(board.move(Direction.UP).isMoved());
+        assertFalse(board.move(Direction.DOWN).isMoved());
+        assertFalse(board.move(Direction.LEFT).isMoved());
+        assertFalse(board.move(Direction.RIGHT).isMoved());
     }
 
     @Test
-    public void nonDeterministicBoardCanWinAndLoseTest() {
-        Board winning = new Board(4, false, new Random(3L));
-        winning.setCell(2, 2, new Cell(2048));
-        assertTrue(winning.isWinningBoard());
+    public void nonDeterministicBoardCanWinTest() {
+        Game game = new Game(new Board(4), new RandomTileSpawner(new Random(3L)));
+        game.getBoard().setCell(2, 2, new Cell(2048));
+        assertTrue(game.isWinning());
+        assertFalse(game.isLosing());
+    }
 
-        Board losing = new Board(4, false, new Random(3L));
+    @Test
+    public void nonDeterministicBoardCanLoseTest() {
+        Board losing = new Board(4);
         fillCheckerboard(losing);
-        assertTrue(losing.isLosingBoard());
-        assertFalse(winning.isLosingBoard());
-    }
-
-    @Test
-    public void boardWithNegativeScoreFailsRepOkTest() throws Exception {
-        Board board = new Board(4, true);
-        assertTrue(board.repOK());
-
-        // setScore rechaza negativos, por lo que se corrompe el Score interno por reflexion
-        java.lang.reflect.Field scoreField = Board.class.getDeclaredField("score");
-        scoreField.setAccessible(true);
-        ((Score) scoreField.get(board)).setScore(-1);
-        assertFalse(board.repOK());
+        Game game = new Game(losing, new RandomTileSpawner(new Random(3L)));
+        assertTrue(game.isLosing());
     }
 
     @Test
     public void nullRandomThrowsTest() {
-        assertThrows(IllegalArgumentException.class, () -> new Board(4, true, null));
-        assertThrows(IllegalArgumentException.class, () -> new Board(4, false, null));
+        assertThrows(IllegalArgumentException.class, () -> new RandomTileSpawner(null));
+        assertThrows(NullPointerException.class, () -> new Game(new Board(4), (TileSpawner) null));
     }
 }

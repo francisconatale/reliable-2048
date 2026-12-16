@@ -1,117 +1,98 @@
 package ar.edu.unrc.game2048.manual;
-import ar.edu.unrc.game2048.*;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import ar.edu.unrc.game2048.Board;
 import ar.edu.unrc.game2048.Direction;
+import ar.edu.unrc.game2048.Game;
+import ar.edu.unrc.game2048.manual.utils.BoardParser;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 public class MoveStrategyTest {
 
-    @Test
-    public void testMoveRightPreservesOrder() {
-        Board board = new Board(4, true);
-        board.setCell(0, 0, new Cell(2));
-        board.setCell(0, 1, new Cell(4));
+    private static final String FULL_COLUMN =
+            "2 0 0 0\n" +
+            "4 0 0 0\n" +
+            "8 0 0 0\n" +
+            "16 0 0 0";
+    private static final String FULL_ROW =
+            "2 4 8 16\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0";
+    private static final String BOTTOM_COLUMN_PAIR =
+            "0 0 0 0\n" +
+            "0 0 0 0\n" +
+            "2 0 0 0\n" +
+            "4 0 0 0";
+    private static final String COMPACTED_TOP_COLUMN =
+            "2 0 0 0\n" +
+            "4 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0";
+    private static final String RIGHT_ROW_PAIR =
+            "0 0 2 4\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0";
+    private static final String COMPACTED_LEFT_ROW =
+            "2 4 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0";
+    private static final String DOUBLE_PAIR_COLUMN =
+            "2 0 0 0\n" +
+            "2 0 0 0\n" +
+            "4 0 0 0\n" +
+            "4 0 0 0";
+    private static final String MERGED_TOP_COLUMN =
+            "4 0 0 0\n" +
+            "8 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0";
+    private static final String DOUBLE_PAIR_ROW =
+            "2 2 4 4\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0";
+    private static final String MERGED_LEFT_ROW =
+            "4 8 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0";
+    private static final String SHIFTED_RIGHT_ROW =
+            "0 0 2 4\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0\n" +
+            "0 0 0 0";
 
-        board.move(Direction.RIGHT);
+     static Stream<Arguments> strategyTestCases() {
+        return Stream.of(
+            Arguments.of("RIGHT preserves order", COMPACTED_LEFT_ROW, Direction.RIGHT, SHIFTED_RIGHT_ROW, 0),
+            Arguments.of("UP fills column without dropping last cell", FULL_COLUMN, Direction.UP, FULL_COLUMN, 0),
+            Arguments.of("UP compacts cells from bottom", BOTTOM_COLUMN_PAIR, Direction.UP, COMPACTED_TOP_COLUMN, 0),
+            Arguments.of("UP merges pairs at column boundary", DOUBLE_PAIR_COLUMN, Direction.UP, MERGED_TOP_COLUMN, 12),
+            Arguments.of("LEFT fills row without dropping last cell", FULL_ROW, Direction.LEFT, FULL_ROW, 0),
+            Arguments.of("LEFT compacts cells from right", RIGHT_ROW_PAIR, Direction.LEFT, COMPACTED_LEFT_ROW, 0),
+            Arguments.of("LEFT merges pairs at row boundary", DOUBLE_PAIR_ROW, Direction.LEFT, MERGED_LEFT_ROW, 12)
+        );
+    }
+    
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("strategyTestCases")
+    public void testMoveStrategy(String name, String initialStr, Direction direction, String expectedStr, int expectedScore) {
+        Board actual = BoardParser.parse(initialStr);
+        Board expected = BoardParser.parse(expectedStr);
 
-        assertEquals(2, board.getCell(0, 2).getValue());
-        assertEquals(4, board.getCell(0, 3).getValue());
+        Game game = new Game(actual);
+        game.move(direction);
+
+        assertEquals(expected, actual);
+        assertEquals(expectedScore, game.getScore());
     }
 
-    @Test
-    public void testMoveUpFillsColumnWithoutDroppingLastCell() {
-        Board board = new Board(4, true);
-        board.setCell(0, 0, new Cell(2));
-        board.setCell(1, 0, new Cell(4));
-        board.setCell(2, 0, new Cell(8));
-        board.setCell(3, 0, new Cell(16));
-
-        board.move(Direction.UP);
-
-        assertEquals(2, board.getCell(0, 0).getValue());
-        assertEquals(4, board.getCell(1, 0).getValue());
-        assertEquals(8, board.getCell(2, 0).getValue());
-        assertEquals(16, board.getCell(3, 0).getValue());
-    }
-
-    @Test
-    public void testMoveUpCompactsCellsFromBottom() {
-        Board board = new Board(4, true);
-        board.setCell(2, 0, new Cell(2));
-        board.setCell(3, 0, new Cell(4));
-
-        board.move(Direction.UP);
-
-        assertEquals(2, board.getCell(0, 0).getValue());
-        assertEquals(4, board.getCell(1, 0).getValue());
-        assertTrue(board.getCell(2, 0).isEmpty());
-        assertTrue(board.getCell(3, 0).isEmpty());
-    }
-
-    @Test
-    public void testMoveUpMergesPairsAtColumnBoundary() {
-        Board board = new Board(4, true);
-        board.setCell(0, 0, new Cell(2));
-        board.setCell(1, 0, new Cell(2));
-        board.setCell(2, 0, new Cell(4));
-        board.setCell(3, 0, new Cell(4));
-
-        board.move(Direction.UP);
-
-        assertEquals(4, board.getCell(0, 0).getValue());
-        assertEquals(8, board.getCell(1, 0).getValue());
-        assertTrue(board.getCell(2, 0).isEmpty());
-        assertTrue(board.getCell(3, 0).isEmpty());
-        assertEquals(12, board.getScore());
-    }
-
-    @Test
-    public void testMoveLeftFillsRowWithoutDroppingLastCell() {
-        Board board = new Board(4, true);
-        board.setCell(0, 0, new Cell(2));
-        board.setCell(0, 1, new Cell(4));
-        board.setCell(0, 2, new Cell(8));
-        board.setCell(0, 3, new Cell(16));
-
-        board.move(Direction.LEFT);
-
-        assertEquals(2, board.getCell(0, 0).getValue());
-        assertEquals(4, board.getCell(0, 1).getValue());
-        assertEquals(8, board.getCell(0, 2).getValue());
-        assertEquals(16, board.getCell(0, 3).getValue());
-    }
-
-    @Test
-    public void testMoveLeftCompactsCellsFromRight() {
-        Board board = new Board(4, true);
-        board.setCell(0, 2, new Cell(2));
-        board.setCell(0, 3, new Cell(4));
-
-        board.move(Direction.LEFT);
-
-        assertEquals(2, board.getCell(0, 0).getValue());
-        assertEquals(4, board.getCell(0, 1).getValue());
-        assertTrue(board.getCell(0, 2).isEmpty());
-        assertTrue(board.getCell(0, 3).isEmpty());
-    }
-
-    @Test
-    public void testMoveLeftMergesPairsAtRowBoundary() {
-        Board board = new Board(4, true);
-        board.setCell(0, 0, new Cell(2));
-        board.setCell(0, 1, new Cell(2));
-        board.setCell(0, 2, new Cell(4));
-        board.setCell(0, 3, new Cell(4));
-
-        board.move(Direction.LEFT);
-
-        assertEquals(4, board.getCell(0, 0).getValue());
-        assertEquals(8, board.getCell(0, 1).getValue());
-        assertTrue(board.getCell(0, 2).isEmpty());
-        assertTrue(board.getCell(0, 3).isEmpty());
-        assertEquals(12, board.getScore());
-    }
+   
 }
