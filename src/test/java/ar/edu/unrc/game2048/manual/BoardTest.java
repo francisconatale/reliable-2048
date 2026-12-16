@@ -94,10 +94,11 @@ public class BoardTest {
     public void setCellOutOfBoundsTest(int row, int col) {
         Board board = new Board(4);
         Cell cell = new Cell(2);
-        assertThrows(
+        IndexOutOfBoundsException ex = assertThrows(
             IndexOutOfBoundsException.class,
             () -> board.setCell(row, col, cell)
         );
+        assertEquals("Position (" + row + ", " + col + ") is outside the 4x4 board", ex.getMessage());
     }
 
     @ParameterizedTest(name = "setCell en posición válida ({0}, {1})")
@@ -122,10 +123,11 @@ public class BoardTest {
         "0, 4"
     })
     public void testBoardIndexOutOfBoundsException(int row, int col) {
-        assertThrows(IndexOutOfBoundsException.class, () -> {
-            Board board = new Board();
+        Board board = new Board();
+        IndexOutOfBoundsException ex = assertThrows(IndexOutOfBoundsException.class, () -> {
             board.getCell(row, col);
         });
+        assertEquals("Position (" + row + ", " + col + ") is outside the 4x4 board", ex.getMessage());
     }
 
     @Test
