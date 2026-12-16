@@ -88,4 +88,29 @@ public class GameControllerTest {
 
         assertEquals(2, board.getCell(0, 3).getValue());
     }
+
+    @Test
+    void playShowsWelcomeAndBoardOnStart() {
+        Game game = new Game(new Board(4));
+        GameView view = Mockito.mock(GameView.class);
+        Mockito.when(view.readCommand()).thenReturn("q");
+
+        new GameController(game, view).play();
+
+        Mockito.verify(view).showWelcome();
+        Mockito.verify(view).showBoard(game);
+        Mockito.verify(view).showMovePrompt();
+    }
+
+    @Test
+    void quitCommandShowsQuitMessageAndClosesView() {
+        Game game = new Game(new Board(4));
+        GameView view = Mockito.mock(GameView.class);
+        Mockito.when(view.readCommand()).thenReturn("q");
+
+        new GameController(game, view).play();
+
+        Mockito.verify(view).showQuitMessage(0);
+        Mockito.verify(view).close();
+    }
 }

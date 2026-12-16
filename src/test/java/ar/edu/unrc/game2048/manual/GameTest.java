@@ -2,6 +2,7 @@ package ar.edu.unrc.game2048.manual;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -228,6 +229,61 @@ public class GameTest {
         board.setCell(0, 1, new Cell(2));
 
         assertFalse(new Game(board).isLosing());
+    }
+
+    @Test
+    void moveDoesNotSpawnWhenSpawnerReturnsNull() {
+        Board board = new Board(2);
+        board.setCell(0, 1, new Cell(2));
+        TileSpawner nullCellSpawner =
+            new TileSpawner() {
+                @Override
+                public int nextIndex(int bound) {
+                    return 0;
+                }
+
+                @Override
+                public Cell nextCell() {
+                    return null;
+                }
+
+                @Override
+                public TileSpawner copy() {
+                    return this;
+                }
+            };
+        Game game = new Game(board, nullCellSpawner);
+
+        game.move(Direction.LEFT);
+
+        assertEquals(1, countCellsWithValue(board, 2));
+    }
+
+    @Test
+    void randomTileSpawnerNextIndexScalesRandomDouble() {
+        RandomTileSpawner spawner = new RandomTileSpawner(new ControlledRandom(0.5));
+
+        int index = spawner.nextIndex(4);
+
+        assertEquals(2, index);
+    }
+
+    @Test
+    void randomTileSpawnerCopyCreatesNewInstance() {
+        RandomTileSpawner spawner = new RandomTileSpawner();
+
+        TileSpawner copy = spawner.copy();
+
+        assertNotNull(copy);
+    }
+
+    @Test
+    void noTileSpawnerReturnsEmptyCell() {
+        NoTileSpawner spawner = new NoTileSpawner();
+
+        Cell cell = spawner.nextCell();
+
+        assertEquals(Cell.EMPTY, cell);
     }
 
     private static Board fullCheckerboard(int size) {

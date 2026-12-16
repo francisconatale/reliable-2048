@@ -2,6 +2,7 @@ package ar.edu.unrc.game2048.manual;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -218,5 +219,41 @@ public class BoardTest {
         board.move(direction);
 
         assertEquals(expectedBoard, board);
+    }
+
+    @Test
+    void moveRejectsNullDirection() {
+        Board board = new Board(4);
+
+        assertThrows(IllegalArgumentException.class, () -> board.move(null));
+    }
+
+    @Test
+    void boardWithTilesSatisfiesRepresentationInvariant() {
+        Board board = new Board(2);
+        board.setCell(0, 0, new Cell(2));
+
+        assertTrue(board.repOK());
+    }
+
+    @Test
+    void hashCodeIsNonZeroForBoard() {
+        Board board = new Board(2);
+
+        assertNotEquals(0, board.hashCode());
+    }
+
+    @Test
+    void toStringFormatsGridWithBorders() {
+        Board board = new Board(2);
+        board.setCell(0, 0, new Cell(2));
+        String expectedBoardText =
+            "+-----+-----+\n"
+                + "|    2|     |\n"
+                + "+-----+-----+\n"
+                + "|     |     |\n"
+                + "+-----+-----+\n";
+
+        assertEquals(expectedBoardText, board.toString());
     }
 }

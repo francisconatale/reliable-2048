@@ -142,4 +142,29 @@ public class CellTest {
 
         assertFalse(cell.equals(otherTypeValue));
     }
+
+    @Test
+    void tileCellSatisfiesRepresentationInvariant() {
+        Cell tile = new Cell(2);
+
+        assertTrue(tile.repOK());
+    }
+
+    @Test
+    void tileHashCodeIsNonZero() {
+        Cell tile = new Cell(2);
+
+        assertNotEquals(0, tile.hashCode());
+    }
+
+    @ParameterizedTest(name = "toString for value {0} is \"{1}\"")
+    @CsvSource({
+        "0, .",
+        "4, 4"
+    })
+    void toStringFormatsEmptyAndTileCells(int value, String expectedText) {
+        Cell cell = value == 0 ? Cell.EMPTY : new Cell(value);
+
+        assertEquals(expectedText, cell.toString());
+    }
 }

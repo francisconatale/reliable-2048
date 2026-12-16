@@ -70,6 +70,38 @@ public class EndToEndGameTest {
         assertTrue(output.contains(ConsoleGameView.GAME_OVER_MESSAGE));
     }
 
+    @Test
+    void playShowsWelcomeBannerAndPrompt() {
+        Game game = new Game(new Board(2));
+
+        String output = runGameWithInput(game, "q\n");
+
+        assertTrue(output.contains(ConsoleGameView.WELCOME_TITLE));
+        assertTrue(output.contains(ConsoleGameView.CONTROLS_INFO));
+        assertTrue(output.contains(ConsoleGameView.MOVE_PROMPT));
+    }
+
+    @Test
+    void playDisplaysBoardAndScore() {
+        Board board = new Board(2);
+        board.setCell(0, 0, new Cell(2));
+        Game game = new Game(board);
+
+        String output = runGameWithInput(game, "q\n");
+
+        assertTrue(output.contains(board.toString()));
+        assertTrue(output.contains(ConsoleGameView.SCORE_PREFIX + "0"));
+    }
+
+    @Test
+    void quitCommandShowsQuitMessage() {
+        Game game = new Game(new Board(2));
+
+        String output = runGameWithInput(game, "q\n");
+
+        assertTrue(output.contains(ConsoleGameView.QUIT_MESSAGE_PREFIX + "0"));
+    }
+
     private static Board winningLostBoard() {
         Board board = new Board(2);
         board.setCell(0, 0, new Cell(2));
