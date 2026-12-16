@@ -2,7 +2,9 @@ package ar.oasis.context;
 
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.body.CallableDeclaration;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
+import com.github.javaparser.ast.body.ConstructorDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.comments.Comment;
 import com.github.javaparser.ast.expr.MethodCallExpr;
@@ -29,6 +31,7 @@ import java.util.stream.Stream;
 public class CodeParser {
 
     public static final int DEFAULT_MAX_DEPTH = 2;
+    public static final String INCLUDE_MARKER = "@oasis-include";
 
     private final Path sourceRoot;
     private final int maxDepth;
@@ -48,13 +51,16 @@ public class CodeParser {
     public Map<String, String> buildContext(String className, String methodName) throws IOException {
         parseSourceTreeIfNeeded();
 
-        MethodDeclaration entryMethod = findTargetMethod(className, methodName)
+        ClassOrInterfaceDeclaration ownerClass = findTargetClass(className)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "Method not found: " + className + "." + methodName));
+                        "Class not found: " + className));
+
+        MethodDeclaration entryMethod = selectEntryMethod(ownerClass, className, methodName);
 
         Map<String, String> contextBySignature = new LinkedHashMap<>();
         Set<String> visitedSignatures = new HashSet<>();
         collectDependencies(entryMethod, 0, visitedSignatures, contextBySignature);
+        collectConstructors(ownerClass, contextBySignature);
         return contextBySignature;
     }
 
@@ -74,15 +80,12 @@ public class CodeParser {
         }
     }
 
-    // Locate the first matching method declaration in the cached ASTs.
-    private Optional<MethodDeclaration> findTargetMethod(String className, String methodName) {
+    // Locate the first matching class declaration in the cached ASTs.
+    private Optional<ClassOrInterfaceDeclaration> findTargetClass(String className) {
         for (CompilationUnit unit : parsedUnits) {
             for (ClassOrInterfaceDeclaration type : unit.findAll(ClassOrInterfaceDeclaration.class)) {
                 if (matchesClassName(type, className)) {
-                    List<MethodDeclaration> matches = type.getMethodsByName(methodName);
-                    if (!matches.isEmpty()) {
-                        return Optional.of(matches.get(0));
-                    }
+                    return Optional.of(type);
                 }
             }
         }
@@ -107,11 +110,7 @@ public class CodeParser {
         if (!visitedSignatures.add(signature)) {
             return;
         }
-        MethodDeclaration withoutComments = method.clone();
-        withoutComments.removeComment();
-        withoutComments.getAllContainedComments().forEach(Comment::remove);
-        withoutComments.getAnnotations().clear();
-        contextBySignature.put(signature, withoutComments.toString());
+        contextBySignature.put(signature, stripCommentsAndAnnotations(method));
 
         if (currentDepth >= maxDepth) {
             return;
@@ -123,12 +122,70 @@ public class CodeParser {
         }
     }
 
-    // Build "pkg.Class.method(Params)" to uniquely identify methods across classes.
-    private static String formatQualifiedSignature(MethodDeclaration method) {
-        String owner = method.findAncestor(ClassOrInterfaceDeclaration.class)
+    private static MethodDeclaration selectEntryMethod(
+            ClassOrInterfaceDeclaration ownerClass,
+            String className,
+            String methodName
+    ) {
+        List<MethodDeclaration> candidates = ownerClass.getMethodsByName(methodName);
+        if (candidates.isEmpty()) {
+            throw new IllegalArgumentException("Method not found: " + className + "." + methodName);
+        }
+        return candidates.stream()
+                .filter(CodeParser::hasIncludeMarker)
+                .findFirst()
+                .orElse(candidates.get(0));
+    }
+
+    // Include marked constructors if any exist; otherwise include all target class constructors.
+    private void collectConstructors(
+            ClassOrInterfaceDeclaration ownerClass,
+            Map<String, String> contextBySignature
+    ) {
+        List<ConstructorDeclaration> allConstructors = ownerClass.getConstructors();
+        List<ConstructorDeclaration> markedConstructors = allConstructors.stream()
+                .filter(CodeParser::hasIncludeMarker)
+                .collect(Collectors.toList());
+        List<ConstructorDeclaration> toInclude = markedConstructors.isEmpty()
+                ? allConstructors
+                : markedConstructors;
+
+        for (ConstructorDeclaration constructor : toInclude) {
+            String signature = formatQualifiedSignature(constructor);
+            contextBySignature.putIfAbsent(signature, stripCommentsAndAnnotations(constructor));
+        }
+    }
+
+    private static boolean hasIncludeMarker(CallableDeclaration<?> callable) {
+        boolean inHeaderComment = callable.getComment()
+                .map(comment -> comment.getContent().contains(INCLUDE_MARKER))
+                .orElse(false);
+        if (inHeaderComment) {
+            return true;
+        }
+        boolean inBodyComment = callable.getAllContainedComments().stream()
+                .anyMatch(comment -> comment.getContent().contains(INCLUDE_MARKER));
+        if (inBodyComment) {
+            return true;
+        }
+        return callable.getAnnotations().stream()
+                .anyMatch(annotation -> annotation.getNameAsString().equals("OasisInclude"));
+    }
+
+    private static String stripCommentsAndAnnotations(CallableDeclaration<?> callable) {
+        CallableDeclaration<?> withoutComments = callable.clone();
+        withoutComments.removeComment();
+        withoutComments.getAllContainedComments().forEach(Comment::remove);
+        withoutComments.getAnnotations().clear();
+        return withoutComments.toString();
+    }
+
+    // Build "pkg.Class.callable(Params)" to uniquely identify methods and constructors across classes.
+    private static String formatQualifiedSignature(CallableDeclaration<?> callable) {
+        String owner = callable.findAncestor(ClassOrInterfaceDeclaration.class)
                 .flatMap(ClassOrInterfaceDeclaration::getFullyQualifiedName)
                 .orElse("<unknown>");
-        return owner + "." + method.getSignature().asString();
+        return owner + "." + callable.getSignature().asString();
     }
 
     // Resolve a method call to its project-local AST declaration, skipping JDK/external calls.

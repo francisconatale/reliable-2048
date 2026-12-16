@@ -1,31 +1,28 @@
-# OASIs — Comandos rápidos
+# Comandos útiles
 
-## Regenerar `prompts-dump/` desde Daikon
+## Generar prompts (este repo)
 
 ```bash
 cd assignments/assignment-5/oasis
-mvn -q compile exec:java -Dexec.mainClass=ar.oasis.context.Main \
-  "-Dexec.args=../../../src/main/java ../../assignment-4/daikon-invariants/all-splitting/daikon-output.txt"
+./oasis generate ../../../src/main/java ../../assignment-4/daikon-invariants/all-splitting/daikon-output.txt --out prompts-dump
 ```
 
-Con profundidad personalizada (opcional, por defecto `2`):
+## Generar prompts (otro programa Java)
 
 ```bash
-mvn -q compile exec:java -Dexec.mainClass=ar.oasis.context.Main \
-  "-Dexec.args=../../../src/main/java ../../assignment-4/daikon-invariants/all-splitting/daikon-output.txt 3"
+/path/a/oasis/oasis generate /ruta/proyecto/src/main/java /ruta/daikon-output.txt --depth 2 --out /ruta/salida/prompts
 ```
 
-## Evaluar un método puntual con OpenRouter
+## Evaluar un prompt
 
 ```bash
-export OPENROUTER_API_KEY="tu-api-key"
-mvn -q compile exec:java -Dexec.mainClass=ar.oasis.evaluation.Main \
-  "-Dexec.args=prompts-dump/Board/repOK.txt"
+cd assignments/assignment-5/oasis
+export OPENROUTER_API_KEY="..."
+./oasis eval prompts-dump/Board/repOK.txt
 ```
 
-Con un modelo específico (opcional):
+## Atajo compatible
 
 ```bash
-mvn -q compile exec:java -Dexec.mainClass=ar.oasis.evaluation.Main \
-  "-Dexec.args=prompts-dump/Board/repOK.txt google/gemini-2.5-flash-lite"
+./oasis.sh Board repOK [modelo]
 ```

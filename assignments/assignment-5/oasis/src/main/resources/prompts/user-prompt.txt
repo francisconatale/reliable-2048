@@ -6,6 +6,8 @@
 
 ## 2. Java source code
 
+This includes the target method, its callees, and the class constructors (showing what valid instances guarantee).
+
 ```java
 {{JAVA_SOURCE_CODE}}
 ```
@@ -16,7 +18,7 @@ The following invariants were inferred by Daikon from observed program execution
 
 ### OBJECT invariants
 
-These invariants describe properties of the object's state and its fields.
+These invariants describe class-level properties of valid instances (use them as context for interpreting PRE and POST).
 
 ```text
 {{OBJECT_INVARIANTS}}
@@ -38,34 +40,8 @@ These invariants describe properties that hold at method exit, after the method 
 {{POST_INVARIANTS}}
 ```
 
-## 4. Execution evidence
+## 4. Assessment task
 
-### Test results
-
-```text
-{{TEST_RESULTS}}
-```
-
-### Mutation testing results
-
-```text
-{{MUTATION_RESULTS}}
-```
-
-## 5. Behavioral specification
-
-The following information describes the intended behavior of the method. Treat it as the reference for deciding whether an invariant is too strong or too weak.
-
-```text
-{{METHOD_SPECIFICATION}}
-```
-
-If no specification is available, the intended behavior must be considered unknown unless it can be established from other explicit evidence.
-
-## 6. Assessment task
-
-Evaluate the supplied Daikon invariants according to the assessment rules defined in the system prompt.
-
-Do not assume that inferred invariants are correct. Do not invent expected behavior.
+Evaluate the supplied Daikon invariants against the Java source code according to the rules in the system prompt.
 
 Return only the required JSON object.

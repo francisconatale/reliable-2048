@@ -2,6 +2,25 @@
 # generate_evosuite_tests.sh
 set -e
 
+# EvoSuite 1.0.6 requiere JDK 8
+if [[ "$(java -version 2>&1 | head -n 1)" != *'"1.8.'* ]]; then
+    JDK8_HOME=""
+    for candidate in /usr/lib/jvm/java-8-openjdk /usr/lib/jvm/java-8-*; do
+        if [ -x "$candidate/bin/java" ]; then
+            JDK8_HOME="$candidate"
+            break
+        fi
+    done
+    if [ -n "$JDK8_HOME" ]; then
+        export JAVA_HOME="$JDK8_HOME"
+        export PATH="$JAVA_HOME/bin:$PATH"
+        echo "Usando JDK 8 automática: $JAVA_HOME"
+    else
+        echo "ERROR: EvoSuite 1.0.6 requiere JDK 8 y no se encontró en /usr/lib/jvm." >&2
+        exit 1
+    fi
+fi
+
 EVOSUITE_JAR="evosuite-1.0.6.jar"
 EVOSUITE_URL="https://github.com/EvoSuite/evosuite/releases/download/v1.0.6/evosuite-1.0.6.jar"
 SEARCH_BUDGET=400

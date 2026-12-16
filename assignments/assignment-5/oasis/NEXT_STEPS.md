@@ -5,3 +5,4 @@
 - [ ] **Verificación en Java:** compilar y ejecutar el `counterexample` que devuelve el LLM contra el método real para confirmar automáticamente si el `FP` o `FN` es válido.
 - [ ] **Tests offline:** agregar un `ReplayLlmClient` (implementando `LlmClient`) y tests unitarios para `InvariantParser`, `ContextBuilder` y `OasisContextPipeline`.
 - [ ] **Modo sandbox (comentarios vs código):** agregar un flag/modo para comparar resultados del LLM usando solo comentarios/Javadoc vs solo código fuente.
+- [x] **Selección explícita de constructores/sobrecargas (`CodeParser`):** soportar un marcador (ej. comentario `// @oasis-include` o anotación) para levantar solo el constructor o sobrecarga indicada y evitar ruido cuando una clase tiene múltiples constructores o métodos homónimos.

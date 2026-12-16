@@ -1,6 +1,24 @@
 #!/bin/bash
 set -e
 
+# Daikon 5.9.0 requiere JDK 11 a 21 (no corre en JDK 8)
+JAVA_MAJOR=$(java -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -n 1)
+if [ -z "$JAVA_MAJOR" ] || [ "$JAVA_MAJOR" -lt 11 ]; then
+    for candidate in /usr/lib/jvm/java-21-openjdk /usr/lib/jvm/java-17-openjdk /usr/lib/jvm/java-11-openjdk; do
+        if [ -x "$candidate/bin/java" ]; then
+            export JAVA_HOME="$candidate"
+            export PATH="$JAVA_HOME/bin:$PATH"
+            echo "Usando JDK >= 11 automática para Daikon: $JAVA_HOME"
+            break
+        fi
+    done
+fi
+JAVA_MAJOR=$(java -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -n 1)
+if [ -z "$JAVA_MAJOR" ] || [ "$JAVA_MAJOR" -lt 11 ]; then
+    echo "ERROR: Daikon 5.9.0 requiere JDK 11 o superior (actual: $(java -version 2>&1 | head -n 1))." >&2
+    exit 1
+fi
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 

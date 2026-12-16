@@ -92,10 +92,7 @@ public class PromptGenerator {
                 .replace("{{JAVA_SOURCE_CODE}}", formatCodeContext(context.getCodeContext()))
                 .replace("{{OBJECT_INVARIANTS}}", formatInvariants(context.getObjectInvariants()))
                 .replace("{{PRE_INVARIANTS}}", formatInvariants(context.getPreInvariants()))
-                .replace("{{POST_INVARIANTS}}", formatInvariants(context.getPostInvariants()))
-                .replace("{{TEST_RESULTS}}", "(not available)")
-                .replace("{{MUTATION_RESULTS}}", "(not available)")
-                .replace("{{METHOD_SPECIFICATION}}", "(not available)");
+                .replace("{{POST_INVARIANTS}}", formatInvariants(context.getPostInvariants()));
     }
 
     private static String formatCodeContext(Map<String, String> codeContext) {

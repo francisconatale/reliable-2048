@@ -6,10 +6,35 @@
 
 ## 2. Java source code
 
+This includes the target method, its callees, and the class constructors (showing what valid instances guarantee).
+
 ```java
 // ar.edu.unrc.game2048.Board.forTesting(int)
 public static Board forTesting(int size) {
     return new Board(size, true, new Random(42L));
+}
+
+// ar.edu.unrc.game2048.Board.Board(int, boolean, Random)
+public Board(int size, boolean determinist, Random random) {
+    if (random == null) {
+        throw new IllegalArgumentException("The param 'random' must not be null");
+    }
+    if (size <= 0) {
+        throw new IllegalArgumentException("Board size must be positive: " + size);
+    }
+    if (size > MAX_SIZE) {
+        throw new IllegalArgumentException("Board size must be less than or equal to " + MAX_SIZE + ": " + size);
+    }
+    this.size = size;
+    this.grid = new Cell[size][size];
+    this.score = new Score(0);
+    this.random = random;
+    initializeEmpty();
+    this.determinist = determinist;
+    if (!determinist) {
+        addRandomTile();
+        addRandomTile();
+    }
 }
 ```
 
@@ -19,7 +44,7 @@ The following invariants were inferred by Daikon from observed program execution
 
 ### OBJECT invariants
 
-These invariants describe properties of the object's state and its fields.
+These invariants describe class-level properties of valid instances (use them as context for interpreting PRE and POST).
 
 ```text
 this.size == size(this.grid[])
@@ -63,34 +88,8 @@ ar.edu.unrc.game2048.Board.MAX_SIZE >= return.size
 ar.edu.unrc.game2048.Board.WINNING_VALUE > return.size
 ```
 
-## 4. Execution evidence
+## 4. Assessment task
 
-### Test results
-
-```text
-(not available)
-```
-
-### Mutation testing results
-
-```text
-(not available)
-```
-
-## 5. Behavioral specification
-
-The following information describes the intended behavior of the method. Treat it as the reference for deciding whether an invariant is too strong or too weak.
-
-```text
-(not available)
-```
-
-If no specification is available, the intended behavior must be considered unknown unless it can be established from other explicit evidence.
-
-## 6. Assessment task
-
-Evaluate the supplied Daikon invariants according to the assessment rules defined in the system prompt.
-
-Do not assume that inferred invariants are correct. Do not invent expected behavior.
+Evaluate the supplied Daikon invariants against the Java source code according to the rules in the system prompt.
 
 Return only the required JSON object.
