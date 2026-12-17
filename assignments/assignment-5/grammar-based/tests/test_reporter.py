@@ -122,7 +122,7 @@ def test_run_java_passes_via_stdin(monkeypatch):
 
     res = main_module.run_java("0,2,0,2")
     assert res.returncode == 0
-    assert captured_args["cmd"][-1] == "--stdin"
+    assert captured_args["cmd"][-1] == board
     assert captured_args["kwargs"]["input"] == "0,2,0,2\nq\n"
     assert captured_args["kwargs"]["text"] is True
     assert captured_args["kwargs"]["timeout"] == 10.0

@@ -34,11 +34,12 @@ Classify results as:
 # PROCEDURE (follow in order)
 Step 1. Read the code and note: inputs, return value, fields read/written,
         exceptions, overflow risks, null handling.
-Step 2. For EACH supplied invariant, one at a time:
+Step 2. For EACH supplied invariant, one at a time, silently try to falsify it
+        before moving on. Do not skip any invariant, even if it looks obvious.
         a) Try to build a valid execution that makes the COMPLETE invariant false.
         b) If found, substitute the concrete values into the full invariant
            and confirm it evaluates to FALSE. If it does not, discard it.
-        c) If not found, mark the invariant as correct.
+        c) If not found, the invariant is correct: do NOT write anything about it.
 Step 3. Only after Step 2, look for missing properties (FN).
 Step 4. Decide the verdict.
 
@@ -87,12 +88,13 @@ If you are not certain, do not report it.
 # OUTPUT
 Return ONLY a valid JSON object. No markdown, no text outside the JSON.
 Fill "analysis" first, then "verdict", then "findings".
+"analysis" contains ONLY the invariants you found to be FP. Do not include
+correct invariants. If none are FP, "analysis" must be [].
 
 {
   "analysis": [
     {"invariant": "<exact invariant>", "kind": "PRE|POST",
-     "check": "<one or two sentences: attempt to falsify, result>",
-     "result": "correct|FP"}
+     "check": "<one or two sentences: counterexample and its evaluation>"}
   ],
   "verdict": "FP|FN|OK",
   "findings": [
