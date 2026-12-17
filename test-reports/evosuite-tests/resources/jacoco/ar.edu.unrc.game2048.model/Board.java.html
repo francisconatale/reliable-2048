@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Board.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">2048-game</a> &gt; <a href="index.source.html" class="el_package">ar.edu.unrc.game2048.model</a> &gt; <span class="el_source">Board.java</span></div><h1>Board.java</h1><pre class="source lang-java linenums">package ar.edu.unrc.game2048.model;
+
+import ar.edu.unrc.game2048.move.MoveProvider;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+import randoop.CheckRep;
+
+/**
+ * Represents the 2048 game board.
+ * The board is a square grid of Cells, typically 4x4.
+ *
+ * Representation Invariants:
+ * - grid is a non-null square matrix (rows == cols)
+ * - all cells in the grid are non-null (they may be EMPTY)
+ * - all cell values are valid per Cell invariants
+ * - the board is always in a valid game state
+ *
+ * Thread-safety: This class is not thread-safe.
+ */
+public class Board {
+
+    public static final int DEFAULT_SIZE = 4;
+    public static final int MAX_SIZE = 300;
+
+    private final int size;
+    private final Cell[][] grid;
+
+    public Board() {
+<span class="fc" id="L31">        this(DEFAULT_SIZE);</span>
+<span class="fc" id="L32">    }</span>
+
+    // @oasis-include
+<span class="fc" id="L35">    public Board(int size) {</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (size &lt;= 0) {</span>
+<span class="fc" id="L37">            throw new IllegalArgumentException(&quot;Board size must be positive: &quot; + size);</span>
+        }
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (size &gt; MAX_SIZE) {</span>
+<span class="fc" id="L40">            throw new IllegalArgumentException(&quot;Board size must be less than or equal to &quot; + MAX_SIZE + &quot;: &quot; + size);</span>
+        }
+
+<span class="fc" id="L43">        this.size = size;</span>
+<span class="fc" id="L44">        this.grid = new Cell[size][size];</span>
+<span class="fc" id="L45">        initializeEmpty();</span>
+<span class="fc" id="L46">    }</span>
+
+    /**
+     * Copy constructor - creates a deep copy of another board.
+     *
+     * @param other the board to copy
+     */
+<span class="fc" id="L53">    public Board(Board other) {</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (other == null) {</span>
+<span class="fc" id="L55">            throw new IllegalArgumentException(&quot;other no puede ser null&quot;);</span>
+        }
+<span class="fc" id="L57">        this.size = other.size;</span>
+<span class="fc" id="L58">        this.grid = new Cell[size][size];</span>
+
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (int row = 0; row &lt; size; row++) {</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            for (int col = 0; col &lt; size; col++) {</span>
+<span class="fc" id="L62">                this.grid[row][col] = other.grid[row][col];</span>
+            }
+        }
+<span class="fc" id="L65">    }</span>
+
+    public MoveResult move(Direction direction) {
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (direction == null) {</span>
+<span class="fc" id="L69">            throw new IllegalArgumentException(&quot;direction no puede ser null&quot;);</span>
+        }
+<span class="fc" id="L71">        Board previous = new Board(this);</span>
+<span class="fc" id="L72">        int points = MoveProvider.provide(direction).execute(grid);</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        boolean moved = !this.equals(previous);</span>
+<span class="fc" id="L74">        return new MoveResult(moved, points);</span>
+    }
+
+    /**
+     * Gets all empty cells on the board.
+     *
+     * @return a set of positions of all empty cells
+     */
+    public Set&lt;Position&gt; getEmptyPositions() {
+<span class="fc" id="L83">        Set&lt;Position&gt; empty = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (int r = 0; r &lt; size; r++) {</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            for (int c = 0; c &lt; size; c++) {</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">                if (grid[r][c].isEmpty()) {</span>
+<span class="fc" id="L87">                    empty.add(new Position(r, c));</span>
+                }
+            }
+        }
+<span class="fc" id="L91">        return empty;</span>
+    }
+
+    public int getSize() {
+<span class="fc" id="L95">        return size;</span>
+    }
+
+    public Cell getCell(int row, int col) {
+<span class="fc" id="L99">        checkBounds(row, col);</span>
+<span class="fc" id="L100">        return grid[row][col];</span>
+    }
+
+    public void setCell(int row, int col, Cell cell) {
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (cell == null) {</span>
+<span class="fc" id="L105">            throw new IllegalArgumentException(&quot;Cell cannot be null&quot;);</span>
+        }
+<span class="fc" id="L107">        checkBounds(row, col);</span>
+<span class="fc" id="L108">        grid[row][col] = cell;</span>
+<span class="fc" id="L109">    }</span>
+
+    @CheckRep
+    public boolean repOK() {
+<span class="pc bpc" id="L113" title="4 of 8 branches missed.">        if (size &lt;= 0 || MAX_SIZE &lt; size || grid == null || grid.length != size) {</span>
+<span class="nc" id="L114">            return false;</span>
+        }
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        for (int row = 0; row &lt; size; row++) {</span>
+<span class="pc bpc" id="L117" title="2 of 4 branches missed.">            if (grid[row] == null || grid[row].length != size) {</span>
+<span class="nc" id="L118">                return false;</span>
+            }
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            for (int column = 0; column &lt; size; column++) {</span>
+<span class="fc" id="L121">                Cell cell = grid[row][column];</span>
+<span class="pc bpc" id="L122" title="3 of 8 branches missed.">                if (cell == null || !cell.repOK() || (cell.isEmpty() &amp;&amp; cell != Cell.EMPTY)) {</span>
+<span class="nc" id="L123">                    return false;</span>
+                }
+            }
+        }
+<span class="fc" id="L127">        return true;</span>
+    }
+
+    /**
+     * Checks if this board is structurally identical to another.
+     * Uses deep equality including score.
+     *
+     * @param o the object to compare
+     * @return true if the boards are identical
+     */
+    @Override
+    public boolean equals(Object o) {
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        if (this == o) return true;</span>
+<span class="fc bfc" id="L140" title="All 4 branches covered.">        if (o == null || getClass() != o.getClass()) return false;</span>
+<span class="fc" id="L141">        Board board = (Board) o;</span>
+<span class="fc bfc" id="L142" title="All 4 branches covered.">        return size == board.size &amp;&amp; Arrays.deepEquals(grid, board.grid);</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="fc" id="L147">        return Objects.hash(size, Arrays.deepHashCode(grid));</span>
+    }
+
+    /**
+     * Returns a string representation of the board.
+     * The board is displayed in a grid format with the current score.
+     */
+    @Override
+    public String toString() {
+<span class="fc" id="L156">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        for (int r = 0; r &lt; size; r++) {</span>
+<span class="fc" id="L158">            appendHorizontalBorder(sb);</span>
+<span class="fc" id="L159">            appendRow(sb, r);</span>
+        }
+<span class="fc" id="L161">        appendHorizontalBorder(sb);</span>
+<span class="fc" id="L162">        return sb.toString();</span>
+    }
+
+    private void initializeEmpty() {
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        for (int r = 0; r &lt; size; r++) {</span>
+<span class="fc" id="L167">            Arrays.fill(grid[r], Cell.EMPTY);</span>
+        }
+<span class="fc" id="L169">    }</span>
+
+    private void checkBounds(int row, int col) {
+<span class="fc bfc" id="L172" title="All 8 branches covered.">        if (row &lt; 0 || row &gt;= size || col &lt; 0 || col &gt;= size) {</span>
+<span class="fc" id="L173">            throw new ArrayIndexOutOfBoundsException(</span>
+<span class="fc" id="L174">                    &quot;Position (&quot; + row + &quot;, &quot; + col + &quot;) is outside the &quot; + size + &quot;x&quot; + size + &quot; board&quot;);</span>
+        }
+<span class="fc" id="L176">    }</span>
+
+    private void appendHorizontalBorder(StringBuilder sb) {
+<span class="fc" id="L179">        sb.append(&quot;+&quot;);</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        for (int c = 0; c &lt; size; c++) {</span>
+<span class="fc" id="L181">            sb.append(&quot;-----+&quot;);</span>
+        }
+<span class="fc" id="L183">        sb.append(&quot;\n&quot;);</span>
+<span class="fc" id="L184">    }</span>
+
+    private void appendRow(StringBuilder sb, int row) {
+<span class="fc" id="L187">        sb.append(&quot;|&quot;);</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        for (int c = 0; c &lt; size; c++) {</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">            String val = grid[row][c].isEmpty() ? &quot;     &quot; :</span>
+<span class="fc" id="L190">                    String.format(&quot;%5d&quot;, grid[row][c].getValue());</span>
+<span class="fc" id="L191">            sb.append(val).append(&quot;|&quot;);</span>
+        }
+<span class="fc" id="L193">        sb.append(&quot;\n&quot;);</span>
+<span class="fc" id="L194">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

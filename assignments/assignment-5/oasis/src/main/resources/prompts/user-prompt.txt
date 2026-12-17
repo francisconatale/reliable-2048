@@ -14,31 +14,29 @@ This includes the target method, its callees, and the class constructors (showin
 
 ## 3. Daikon invariants
 
-The following invariants were inferred by Daikon from observed program executions.
+The following candidate invariants were inferred by Daikon from observed program executions. They must be independently assessed against the Java source code.
 
 ### OBJECT invariants
 
-These invariants describe class-level properties of valid instances (use them as context for interpreting PRE and POST).
+These invariants describe properties of valid object instances. Use them as context when assessing PRE and POST invariants. They do not automatically impose constraints on method arguments.
 
-```text
 {{OBJECT_INVARIANTS}}
-```
 
 ### PRE invariants
 
-These invariants describe properties that hold at method entry, before the method executes.
+These invariants describe properties observed by Daikon at method entry, before execution.
 
-```text
+They are inferred from observed executions and must not automatically be treated as formal method preconditions or guaranteed input constraints.
+
 {{PRE_INVARIANTS}}
-```
 
 ### POST invariants
 
-These invariants describe properties that hold at method exit, after the method executes.
+These are candidate properties inferred by Daikon from observed method executions.
 
-```text
+Assess whether each property is actually guaranteed by the Java source code, rather than assuming it is true because Daikon inferred it.
+
 {{POST_INVARIANTS}}
-```
 
 ## 4. Assessment task
 
