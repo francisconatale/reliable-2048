@@ -84,7 +84,7 @@ def test_main_classifies_pass_fail_and_unresolved(monkeypatch):
     ]
     monkeypatch.setattr(main_module, "run_java", mock_run)
 
-    reporter = main_module.main(3, verbose=False)
+    reporter = main_module.main(3, verbose=False, play=False)
     assert reporter.total == 3
     assert len(reporter.passes) == 1
     assert len(reporter.fails) == 1
@@ -101,7 +101,7 @@ def test_main_handles_subprocess_exceptions_as_unresolved(monkeypatch):
     ]
     monkeypatch.setattr(main_module, "run_java", mock_run)
 
-    reporter = main_module.main(2, verbose=False)
+    reporter = main_module.main(2, verbose=False, play=False)
     assert reporter.total == 2
     assert len(reporter.passes) == 0
     assert len(reporter.fails) == 0
@@ -110,7 +110,7 @@ def test_main_handles_subprocess_exceptions_as_unresolved(monkeypatch):
     assert "java binary not found" in reporter.unresolved[1].error_message
 
 
-def test_run_java_passes_via_stdin(monkeypatch):
+def test_run_java_passes_board_as_argument(monkeypatch):
     captured_args = {}
 
     def mock_subprocess_run(cmd, **kwargs):
@@ -122,8 +122,8 @@ def test_run_java_passes_via_stdin(monkeypatch):
 
     res = main_module.run_java("0,2,0,2")
     assert res.returncode == 0
-    assert captured_args["cmd"][-1] == board
-    assert captured_args["kwargs"]["input"] == "0,2,0,2\nq\n"
+    assert captured_args["cmd"][-1] == "0,2,0,2"
+    assert captured_args["kwargs"]["input"] == "q\n"
     assert captured_args["kwargs"]["text"] is True
     assert captured_args["kwargs"]["timeout"] == 10.0
 

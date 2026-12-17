@@ -5,10 +5,12 @@ from grammar import CELL_VALUES
 MAX = 100
 
 
-def mutate(size: int | str, board: list[str]) -> list[str]:
-    """Apply 0 to 3 random mutations to a copy of the generated board."""
+def mutate(
+    size: int | str, board: list[str], max_mutations: int = 3
+) -> list[str]:
+    """Apply 0 to `max_mutations` random mutations to a copy of the board."""
     mutated_board = list(board)
-    for _ in range(random.randint(0, 3)):
+    for _ in range(random.randint(0, max_mutations)):
         mutation = random.choice(mutations)
         mutated_board = mutation(int(size), mutated_board)
     return mutated_board

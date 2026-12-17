@@ -42,3 +42,44 @@ Qué mirar en cada campo:
 - **`Exit code`**: el código de salida del proceso (si llegó a devolver uno).
 - **`Error`**: mensaje de error capturado por el runner (si hubo).
 - **`Stderr` / `Stdout`**: lo que imprimió el programa antes de cortar (solo se muestran si no están vacíos).
+
+## 3. Fase de juego (play)
+
+Cuando el tablero generado es aceptado (`PASS`), `main.py` lo juega con movimientos
+aleatorios (`A/S/W/D` + `q`) generados por el `RandomFuzzer` del assignment 3
+(`assignments/assignment-3/scripts/fuzzer.py`, cargado desde `player.py`).
+El resultado queda en `play_status` y el reporte agrega:
+
+```text
+=== Play Summary (valid boards played with the fuzzer) ===
+Games played: 7
+Pass:         7
+Fail:         0
+Unresolved:   0
+```
+
+Una partida es `FAIL` si el exit code es distinto de 0 o hay algo en stderr (se ignoran
+los banners `Picked up ...` de la JVM); `UNRESOLVED` si hay timeout. Los fallos aparecen
+en el detalle como `[PLAY FAIL]` con el tablero y la secuencia de movimientos.
+
+```bash
+python main.py 50 10               # n iteraciones, timeout
+python main.py 50 --no-play        # sin fase de juego
+python main.py 50 --ea --min-moves 20 --max-moves 200   # JVM con -ea
+```
+
+## 4. Opciones para dirigir la búsqueda
+
+```bash
+python main.py 500 --ea --max-size 6 --max-mutations 1 --min-moves 100 --max-moves 400
+```
+
+| Opción | Efecto |
+|---|---|
+| `--min-size` / `--max-size` | Rango del lado del tablero (default 1 a 50). Tableros chicos llegan a game over. |
+| `--max-mutations` | Máximo de mutaciones por tablero (default 3). Con `0` todos los tableros son válidos. |
+| `--show-rejections` | Lista en el log los tableros rechazados por el parser. |
+
+El reporte separa los `Fail` en **rechazos esperados** (`IllegalArgumentException` lanzada por
+`BoardParser`/`Cell` ante un tablero inválido) y **fallos inesperados** (cualquier otra excepción
+o exit code distinto de 0). El log detallado solo muestra los inesperados y los fallos de juego.
